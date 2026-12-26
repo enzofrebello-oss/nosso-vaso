@@ -69,7 +69,7 @@ body{--cor:#521229}body[data-t=hoje] nav{background:var(--cor)}body[data-t=hoje]
 #acoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 0 4px}
 #acoes .bt{min-height:64px;line-height:1.2;color:var(--vinho)}#acoes .bt.v{background:#f7b9c7}
 </style>
-<link rel="stylesheet" href="estilo.css?v=6">
+<link rel="stylesheet" href="estilo.css?v=7">
 <main>
 <section class="tela" id="hoje">
 <div id="capa">
@@ -111,7 +111,7 @@ body{--cor:#521229}body[data-t=hoje] nav{background:var(--cor)}body[data-t=hoje]
 #memorias{color:#1d2b4f}
 .mais{border-radius:22px;padding:0 18px;background:var(--marca);color:#fff;font-weight:500;flex:none}
 </style>
-<section class="tela" id="memorias" hidden><div class="topo"><h2>Memórias</h2><div><button class="menos" id="arruma">Arrumar</button><button class="mais" id="nova2">Colar</button></div></div><p id="dicam"></p><div id="mural"></div></section><div id="ferr" hidden><button data-f="menor">Menor</button><button data-f="maior">Maior</button><button data-f="gira">Girar</button><button data-f="frente">Pra frente</button><button data-f="tira">Tirar</button></div>
+<section class="tela" id="memorias" hidden><div class="topo"><h2>Memórias</h2><button class="mais" id="nova2">Colar</button></div><p id="dicam"></p><div id="mural"></div></section><div id="ferr" hidden><button data-f="abre">Abrir</button><button data-f="frente">Pra frente</button><button data-f="tras">Pra trás</button><button data-f="tira">Tirar</button><button data-f="pronto">Pronto</button></div>
 <style>
 .lista{display:grid;gap:12px}.item{background:var(--papel);border-radius:20px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;width:100%;overflow-wrap:anywhere}
 .item small{display:block;font-size:14px;color:#7a3a50}.item b{font-weight:500}.num{font-size:15px;font-weight:600;color:var(--marca);flex:none;text-align:right}
@@ -274,37 +274,65 @@ function adesivo(k){const s=sv('svg',{viewBox:'-54 -54 108 108','aria-hidden':'t
  for(const o of l)s.append(sv('path',{...at(o),fill:o.f?'#fff':'none',stroke:'#fff','stroke-width':(o.w||0)+11}));for(const o of l)s.append(sv('path',{...at(o),fill:o.f||'none',...(o.s?{stroke:o.s,'stroke-width':o.w}:{})}));return s}
 // ---- o quadro: cada coisa tem lugar (x,y em larguras da tela), tamanho, giro e camada
 const VAGA=[[.035,.04,-5,.52],[.47,.12,4.5,.5],[.06,.76,3.5,.49],[.475,.85,-4.5,.5],[.2,1.49,2,.57]];
-const semq=()=>E.mem.filter(m=>!m.q).map(m=>m.id).sort((a,b)=>(a.startsWith('d-')?0:1)-(b.startsWith('d-')?0:1)||(a<b?-1:1));
-const lugarDe=(x,sq)=>{if(x.q)return x.q;const i=sq.indexOf(x.id),v=VAGA[i%5];return{x:v[0],y:v[1]+Math.floor(i/5)*2.24,r:v[2],s:v[3],z:i%5}};
-let arr=false,sel=null,mexendo=false;const conta=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+const ordem=()=>E.mem.map(m=>m.id).sort((a,b)=>(a.startsWith('d-')?0:1)-(b.startsWith('d-')?0:1)||(a<b?-1:1));
+const lugarDe=(x,o)=>{if(x.q)return x.q;const i=Math.max(0,(o||ordem()).indexOf(x.id)),v=VAGA[i%5];return{x:v[0],y:v[1]+Math.floor(i/5)*2.24,r:v[2],s:v[3],z:i%5}};
+let sel=null,mexendo=false,sujo=false;const conta=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 const acha=k=>{for(const s of['mem','enf']){const o=E[s].find(x=>x.id===k);if(o)return{s,o}}};
-const veste=(b,q)=>{b.style.cssText=`--x:${q.x};--y:${q.y};--s:${q.s};--r:${q.r}deg;z-index:${q.z||0}`};
-function desMural(){if(mexendo)return;const g=$('mural'),sq=semq();g.replaceChildren();g.classList.toggle('arr',arr);
- $('dicam').textContent=arr?'Arrasta as coisas. Com dois dedos tu gira e aumenta.':E.mem.length+E.enf.length?'':'O quadro de vocês. Toca em Colar pra pôr a primeira foto.';$('arruma').textContent=arr?'Pronto':'Arrumar';$('arruma').hidden=!(E.mem.length+E.enf.length);
- for(const m of E.mem){const b=el('button','it foto p'+conta(m.id)%3);if(m.foto){const i=el('img');i.src=url(m);i.alt='';i.draggable=false;b.append(i)}else b.append(el('span','sem',m.fp?'Foto chegando':'Toca pra pôr a foto'));b.append(el('b','',m.titulo),el('small','',br(m.data)));poeNo(b,m,()=>verMem(m))}
- for(const e of E.enf){const b=el('button',e.k==='ades'?'it ades':e.k==='fita'?'it fita f'+e.v:'it rec');b.setAttribute('aria-label',e.k==='ades'?'Adesivo':e.k==='fita'?'Fita':'Recado');if(e.k==='ades')b.append(adesivo(e.v));if(e.k==='rec')b.append(el('span','c'+e.v,e.texto));poeNo(b,e,null)}
- function poeNo(b,x,f){b.dataset.id=x.id;veste(b,lugarDe(x,sq));if(sel===x.id&&arr)b.classList.add('sel');b.onclick=()=>{if(!arr&&f)f()};if(!arr&&!f){b.tabIndex=-1;b.style.pointerEvents='none'}g.append(b)}
- $('ferr').hidden=!arr||!sel||document.body.dataset.t!=='memorias';mede()}
-const mede=()=>{let h=0;for(const b of $('mural').children)h=Math.max(h,b.offsetTop+b.offsetHeight);$('mural').style.height=h+(arr?170:60)+'px'};new ResizeObserver(mede).observe($('memorias'));
-function arrumando(v){arr=v;sel=null;desMural()}$('arruma').onclick=()=>arrumando(!arr);
-const guardaQ=async(k,q)=>{const a=acha(k);if(!a)return;try{await grava(a.s,{...a.o,q:{x:+lim(q.x,-.35,.92).toFixed(4),y:+Math.max(-.05,q.y).toFixed(4),s:+lim(q.s,.1,.98).toFixed(4),r:+q.r.toFixed(1),z:q.z||0}})}catch{falhou()}};
-const topoZ=()=>Math.max(9,...[...E.mem,...E.enf].map(x=>x.q?.z||0))+1;
-{const g=$('mural'),pts=new Map();let q=null,b=null,moveu=false;
- g.onpointerdown=e=>{if(!arr)return;const a=e.target.closest('.it');if(!a){if(sel&&!pts.size){sel=null;desMural()}return}if(pts.size&&a!==b)return;e.preventDefault();a.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size>1)return;mexendo=true;moveu=false;b=a;sel=a.dataset.id;q={...lugarDe(acha(sel).o,semq())};g.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));a.classList.add('sel');$('ferr').hidden=false};
- g.onpointermove=e=>{if(!pts.has(e.pointerId))return;const W=g.clientWidth,a=pts.get(e.pointerId),n=[e.clientX,e.clientY],o=[...pts].find(([k])=>k!==e.pointerId)?.[1];if(!o&&!moveu&&Math.hypot(n[0]-a[0],n[1]-a[1])<5)return;pts.set(e.pointerId,n);if(!moveu){moveu=true;q.z=topoZ()}
-  if(o){const v=p=>[p[0]-o[0],p[1]-o[1]],A=v(a),N=v(n),k=lim(Math.hypot(...N)/(Math.hypot(...A)||1),.8,1.25),s=lim(q.s*k,.1,.98),rz=b.offsetHeight/b.offsetWidth;q.x-=(s-q.s)/2;q.y-=(s-q.s)*rz/2;q.s=s;let d=(Math.atan2(N[1],N[0])-Math.atan2(A[1],A[0]))*180/Math.PI;if(d>180)d-=360;if(d<-180)d+=360;q.r+=d;q.x+=(n[0]-a[0])/2/W;q.y+=(n[1]-a[1])/2/W}else{q.x+=(n[0]-a[0])/W;q.y+=(n[1]-a[1])/W}veste(b,q)};
- g.onpointerup=g.onpointercancel=async e=>{if(!pts.delete(e.pointerId)||pts.size)return;const k=sel;if(moveu)await guardaQ(k,q);mexendo=false;desMural()}}
-$('ferr').onclick=async e=>{const f=e.target.dataset.f,a=acha(sel);if(!f||!a)return;const q={...lugarDe(a.o,semq())};
- if(f==='tira'){if(a.s==='mem')return avisa('Pra apagar uma lembrança, sai do Arrumar e toca nela.');try{await tira('enf',sel);sel=null}catch{falhou()}return desMural()}
- if(f==='maior'||f==='menor'){const s=lim(q.s*(f==='maior'?1.15:.87),.1,.98);q.x-=(s-q.s)/2;q.y-=(s-q.s)/2;q.s=s}if(f==='gira')q.r=((q.r+15+180)%360)-180;if(f==='frente')q.z=topoZ();await guardaQ(sel,q);desMural()};
-async function cola(o,s){const g=$('memorias'),W=$('mural').clientWidth||1,y=Math.max(.1,(g.scrollTop+g.clientHeight*.38-$('mural').offsetTop)/W);const x={id:id(),...o,q:{x:(1-s)/2,y,s,r:Math.round(Math.random()*16-8),z:topoZ()}};try{await grava('enf',x);$('dcola').close();if($('drec').open)$('drec').close();arr=true;sel=x.id;desMural();avisa('Colado. Arrasta pra onde quiser.')}catch{falhou()}}
+const veste=(b,q)=>{const s={'--x':q.x,'--y':q.y,'--s':q.s,'--r':q.r+'deg'};for(const k in s)b.style.setProperty(k,s[k]);b.style.zIndex=q.z||0};
+// cada coisa do quadro tem um elemento só dela, que nunca é refeito à toa: só muda o que mudou
+const nos=new Map();
+function desMural(){if(mexendo){sujo=true;return}sujo=false;const g=$('mural'),o=ordem(),vivos=new Set();
+ $('dicam').textContent=E.mem.length+E.enf.length?'Segura uma coisa e arrasta pra onde quiser.':'O quadro de vocês. Toca em Colar pra pôr a primeira foto.';
+ for(const s of['mem','enf'])for(const x of E[s]){vivos.add(x.id);let n=nos.get(x.id);const sig=s==='mem'?x.titulo+'|'+x.data+'|'+!!x.fp:x.k+'|'+x.v+'|'+(x.texto||'');
+  if(!n){n={b:el('button'),sig:null};n.b.dataset.id=x.id;nos.set(x.id,n);n.novo=true}
+  if(n.sig!==sig||n.foto!==x.foto){n.sig=sig;n.foto=x.foto;const b=n.b;if(s==='mem'){b.className='it foto p'+conta(x.id)%3;const a=[];if(x.foto){const i=el('img');i.src=url(x);i.alt='';i.draggable=false;a.push(i)}else a.push(el('span','sem',x.fp?'Foto chegando':'Toca pra pôr a foto'));b.replaceChildren(...a,el('b','',x.titulo),el('small','',br(x.data)))}
+   else{b.className=x.k==='ades'?'it ades':x.k==='fita'?'it fita f'+x.v:'it rec';b.setAttribute('aria-label',x.k==='ades'?'Adesivo':x.k==='fita'?'Fita':'Recado: '+x.texto);b.replaceChildren(...(x.k==='ades'?[adesivo(x.v)]:x.k==='rec'?[el('span','c'+x.v,x.texto)]:[]))}}
+  veste(n.b,lugarDe(x,o));if(n.novo){n.novo=false;g.append(n.b)}}
+ for(const[k,n]of nos)if(!vivos.has(k)){n.b.remove();nos.delete(k);if(sel===k)sel=null}
+ marca();mede()}
+const mede=()=>{let h=0;for(const n of nos.values())h=Math.max(h,n.b.offsetTop+n.b.offsetHeight);$('mural').style.height=h+(sel?190:70)+'px'};new ResizeObserver(()=>{mede();alca()}).observe($('memorias'));
+function marca(){for(const[k,n]of nos)n.b.classList.toggle('sel',k===sel);const a=sel&&acha(sel);$('ferr').hidden=!a||document.body.dataset.t!=='memorias';if(a){$('ferr').querySelector('[data-f=abre]').hidden=a.s!=='mem';$('ferr').querySelector('[data-f=tira]').hidden=a.s==='mem'}alca()}
+const escolhe=k=>{sel=k;marca();mede()};
+// bolinha de um dedo só pra girar e aumentar, sempre dentro da tela
+const bola=el('button','bola');bola.type='button';bola.setAttribute('aria-label','Arrasta pra girar e aumentar');bola.append((()=>{const s=sv('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':2.4,'stroke-linecap':'round','stroke-linejoin':'round'});s.append(sv('path',{d:'M19 12a7 7 0 1 1-2.2-5.1M19 3v5h-5'}));return s})());$('mural').append(bola);
+function alca(c){const n=sel&&nos.get(sel);bola.hidden=!n;if(!n)return;const W=$('mural').clientWidth;c||=centro(sel);const a=c.r*Math.PI/180,w=c.s/2,h=c.s*c.rz/2,x=c.cx+w*Math.cos(a)-h*Math.sin(a),y=c.cy+w*Math.sin(a)+h*Math.cos(a);bola.style.left=lim(x*W,26,W-26)+'px';const R=$('memorias'),o=R.scrollTop-$('mural').offsetTop;bola.style.top=lim(y*W,Math.max(20,o+30),o+R.clientHeight-100)+'px'}
+$('memorias').addEventListener('scroll',()=>{if(sel&&!mexendo)alca()},{passive:true});
+function centro(k){const n=nos.get(k),q=lugarDe(acha(k).o),rz=n.b.offsetHeight/(n.b.offsetWidth||1);return{cx:q.x+q.s/2,cy:q.y+q.s*rz/2,s:q.s,r:q.r,z:q.z||0,rz}}
+const zs=()=>[...E.mem,...E.enf].map(x=>lugarDe(x).z||0),topoZ=()=>Math.max(9,...zs())+1;
+async function guardaQ(k,c){const a=acha(k);if(!a)return;const s=lim(c.s,.1,.98),cx=lim(c.cx,.03,.97),cy=Math.max(.05,c.cy);let r=((c.r+180)%360+360)%360-180;const q={x:+(cx-s/2).toFixed(4),y:+(cy-s*c.rz/2).toFixed(4),s:+s.toFixed(4),r:+r.toFixed(1),z:c.z||0};
+ // quem ainda tava no lugar automático ganha lugar fixo, pra nada pular depois
+ const o=ordem(),soltos=E.mem.filter(m=>!m.q&&m.id!==k).map(m=>({...m,q:lugarDe(m,o)}));a.o.q=q;const p=grava(a.s,{...a.o,q});veste(nos.get(k).b,q);await p;for(const m of soltos)await grava('mem',m)}
+{const g=$('mural'),rol=$('memorias'),pts=new Map();let k=null,b=null,ini=null,c=null,modo=null,espera=0,engole=false,quadro=0,p0=null;
+ const pt=e=>[e.clientX,e.clientY],W=()=>g.clientWidth;
+ const pinta=()=>{const w=W();b.style.translate=`${(c.cx-ini.cx)*w}px ${(c.cy-ini.cy)*w}px`;b.style.scale=c.s/ini.s*(modo==='move'?1.035:1);b.style.rotate=(Math.abs(c.r)<2.5?0:c.r)+'deg';alca(c)};
+ const anda=()=>{if(!modo)return;const R=rol.getBoundingClientRect(),y=[...pts.values()][0]?.[1];if(modo==='move'&&pts.size===1&&y!=null){const v=y<R.top+80?-(R.top+80-y)/7:y>R.bottom-110?(y-R.bottom+110)/7:0;if(v){const fim=(c.cy+1.3)*W();if(g.offsetHeight<fim)g.style.height=fim+'px';const a=rol.scrollTop;rol.scrollTop+=lim(v,-9,9);const d=rol.scrollTop-a;if(d){c.cy+=d/W();pinta()}}}quadro=requestAnimationFrame(anda)};
+ function pega(m,e,alvo){modo=m;mexendo=true;engole=true;b=nos.get(k).b;if(sel!==k){sel=k;marca()}ini=centro(k);c={...ini};if(m==='move'&&c.z<topoZ()-1)c.z=topoZ();b.style.zIndex=c.z;b.classList.add('mao');try{alvo.setPointerCapture(e.pointerId)}catch{}if(m==='move')navigator.vibrate?.(18);pinta();cancelAnimationFrame(quadro);quadro=requestAnimationFrame(anda)}
+ function larga(){clearTimeout(espera);espera=0;if(!modo){pts.clear();return}cancelAnimationFrame(quadro);const mudou=Math.abs(c.cx-ini.cx)+Math.abs(c.cy-ini.cy)+Math.abs(c.s-ini.s)+Math.abs(c.r-ini.r)>.0005,kk=k,n=b;if(Math.abs(c.r)<2.5)c.r=0;modo=null;pts.clear();
+  n.classList.add('ja');n.classList.remove('mao');for(const x of['translate','scale','rotate'])n.style.removeProperty(x);if(mudou)guardaQ(kk,c).catch(falhou);else n.style.zIndex=ini.z;void n.offsetWidth;n.classList.remove('ja');mexendo=false;alca();mede();if(sujo)desMural();setTimeout(()=>engole=false,60)}
+ g.addEventListener('pointerdown',e=>{if(e.button)return;engole=false;
+  if(modo&&pts.size===1){pts.set(e.pointerId,pt(e));try{g.setPointerCapture(e.pointerId)}catch{}return}if(modo)return;
+  if(e.target.closest('.bola')){k=sel;pts.set(e.pointerId,pt(e));pega('gira',e,bola);return}
+  const a=e.target.closest('.it');if(espera&&(sel||k)&&e.pointerType==='touch'){clearTimeout(espera);espera=0;const u=[...pts];if(u.length===1){k=sel||k;pts.set(e.pointerId,pt(e));pega('move',e,g)}return}
+  pts.clear();pts.set(e.pointerId,pt(e));p0=pt(e);if(!a){if(sel)espera=setTimeout(()=>espera=0,400);return}k=a.dataset.id;if(k===sel){espera=setTimeout(()=>espera=0,700);return}espera=setTimeout(()=>{espera=0;if(pts.has(e.pointerId))pega('move',e,a)},e.pointerType==='mouse'?1e6:230)});
+ addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const n=pt(e);if(!modo){if(!p0||Math.hypot(n[0]-p0[0],n[1]-p0[1])<(e.pointerType==='mouse'||k===sel?5:9))return;const a=k&&nos.get(k)?.b;if(a&&a.contains(document.elementFromPoint(...p0))&&(k===sel||e.pointerType==='mouse')){pts.set(e.pointerId,p0);clearTimeout(espera);espera=0;pega('move',e,a)}else{clearTimeout(espera);espera=0;pts.clear();return}}
+  const a=pts.get(e.pointerId),w=W(),o=[...pts].find(([i])=>i!==e.pointerId)?.[1];pts.set(e.pointerId,n);
+  const roda=(A,N,f)=>{c.s=lim(c.s*Math.hypot(...N)/(Math.hypot(...A)||1),.1,.98);let d=(Math.atan2(N[1],N[0])-Math.atan2(A[1],A[0]))*180/Math.PI;if(d>180)d-=360;if(d<-180)d+=360;c.r+=d};
+  if(modo==='gira'){const R=g.getBoundingClientRect(),x=R.left+c.cx*w,y=R.top+c.cy*w;roda([a[0]-x,a[1]-y],[n[0]-x,n[1]-y])}
+  else if(o){roda([a[0]-o[0],a[1]-o[1]],[n[0]-o[0],n[1]-o[1]]);c.cx+=(n[0]-a[0])/2/w;c.cy+=(n[1]-a[1])/2/w}else{c.cx+=(n[0]-a[0])/w;c.cy+=(n[1]-a[1])/w}pinta()});
+ const solta=e=>{if(!pts.has(e.pointerId))return;if(modo&&pts.size>1){pts.delete(e.pointerId);return}larga()};addEventListener('pointerup',solta);addEventListener('pointercancel',solta);addEventListener('blur',()=>modo&&larga());
+ g.addEventListener('touchmove',e=>{if(modo)e.preventDefault()},{passive:false});g.addEventListener('contextmenu',e=>e.preventDefault());
+ // toque simples: abre a lembrança, ou escolhe a coisa se já tem uma escolhida
+ g.addEventListener('click',e=>{if(engole){engole=false;return}if(e.target.closest('.bola'))return;const a=e.target.closest('.it');if(!a)return sel&&escolhe(null);const x=acha(a.dataset.id);if(!x||a.dataset.id===sel)return;if(!sel&&x.s==='mem')verMem(x.o);else escolhe(a.dataset.id)})}
+$('ferr').onclick=async e=>{const f=e.target.dataset.f,a=sel&&acha(sel);if(!f)return;if(f==='pronto'||!a)return escolhe(null);if(f==='abre'){escolhe(null);return verMem(a.o)}if(f==='tira'){const k=sel;sel=null;try{const n=nos.get(k)?.b;if(n&&!calmo())await n.animate([{},{scale:.3,opacity:0}],{duration:180,easing:'ease-in'}).finished;await tira('enf',k)}catch{falhou()}return desMural()}
+ const c=centro(sel);c.z=f==='frente'?topoZ():Math.min(0,...zs())-1;guardaQ(sel,c).catch(falhou)};
+async function cola(o,s){const g=$('memorias'),W=$('mural').clientWidth||1,y=Math.max(.1,(g.scrollTop+g.clientHeight*.38-$('mural').offsetTop)/W);const x={id:id(),...o,q:{x:(1-s)/2,y,s,r:Math.round(Math.random()*16-8),z:topoZ()}};try{await grava('enf',x);$('dcola').close();if($('drec').open)$('drec').close();sel=x.id;desMural();if(!calmo())nos.get(x.id).b.animate([{scale:1.6,opacity:0},{scale:1,opacity:1}],{duration:300,easing:'cubic-bezier(.2,1.5,.4,1)'})}catch{falhou()}}
 for(const k in ADS){const b=el('button','ades');b.type='button';b.setAttribute('aria-label',k);b.append(adesivo(k));b.onclick=()=>cola({k:'ades',v:k},.24);$('opad').append(b)}
 for(let i=0;i<5;i++){const b=el('button');b.type='button';b.setAttribute('aria-label','Fita '+(i+1));const f=el('span','fita f'+i);f.style.display='block';b.append(f);b.onclick=()=>cola({k:'fita',v:i},.42);$('opfi').append(b)}
 let corRec=0;for(let i=0;i<4;i++){const b=el('button','c'+i);b.type='button';b.setAttribute('aria-label',['Creme','Rosa','Amarelo','Verde'][i]);b.setAttribute('aria-pressed',i===0);b.onclick=()=>{corRec=i;[...$('cores').children].forEach((x,j)=>x.setAttribute('aria-pressed',i===j))};$('cores').append(b)}
 $('colarec').onclick=()=>{$('dcola').close();$('rectxt').value='';$('drec').showModal();$('rectxt').focus()};$('frec').onsubmit=e=>{e.preventDefault();const x=$('rectxt').value.trim();if(x)cola({k:'rec',v:corRec,texto:x},.44)};
 let atual=null,fotoNova=null,lendo=null;
 function abreMem(m){atual=m||null;fotoNova=null;lendo=null;$('fmem').reset();$('tmem').textContent=m?'Editar lembrança':'Nova lembrança';$('titulo').value=m?.titulo||'';$('data').value=m?.data||iso(new Date());$('hist').value=m?.hist||'';$('previa').hidden=!m?.foto;if(m?.foto)$('previa').src=url(m);$('dmem').showModal()}
-$('nova').onclick=()=>abreMem();$('nova2').onclick=()=>{arrumando(false);$('dcola').showModal();$('dcola').scrollTop=0};$('colafoto').onclick=()=>{$('dcola').close();abreMem()};
+$('nova').onclick=()=>abreMem();$('nova2').onclick=()=>{escolhe(null);$('dcola').showModal();$('dcola').scrollTop=0};$('colafoto').onclick=()=>{$('dcola').close();abreMem()};
 $('foto').onchange=e=>{const f=e.target.files[0];if(!f)return;const p=lendo=encolhe(f).then(b=>{if(p!==lendo)return;fotoNova=b;$('previa').src=url({foto:b});$('previa').hidden=false}).catch(()=>{if(p===lendo){e.target.value='';avisa('Não consegui abrir essa foto. Tenta outra.')}})};
 $('fmem').onsubmit=async e=>{e.preventDefault();const b=$('salvamem');b.disabled=true;try{await lendo;const m={id:atual?.id||id(),titulo:$('titulo').value.trim()||'Sem título',data:$('data').value,hist:$('hist').value.trim(),foto:fotoNova||atual?.foto||null,pos:fotoNova?null:atual?.pos||null,fp:fotoNova?undefined:atual?.fp,dono:atual?.dono,q:E.mem.find(x=>x.id===atual?.id)?.q},era=!atual;await grava('mem',m);
  if(era){nova=m.id;vaso=Math.floor(porData().findIndex(x=>x.id===m.id)/CAB);navigator.vibrate?.([30,40,60])}$('dmem').close();tudo();if(era&&!$('hoje').hidden)proVaso();avisa(era?'Nasceu mais um lírio no vaso.':'Lembrança atualizada.')}catch{falhou()}b.disabled=false};
@@ -422,7 +450,7 @@ $('subir').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
 function tema(){const t=document.body.dataset.t;document.querySelector('meta[name=theme-color]').content=t==='hoje'?getComputedStyle(document.body).getPropertyValue('--cor').trim():t==='memorias'?'#b9dbf0':t==='cartinhas'?'#f6c3cd':'#ffc9d2'}
 function tudo(){desHoje();desMural();desCartas();desNos();desLig();desDia();if($('dsoh').open)desSoh()}
 const abas=[...document.querySelectorAll('nav button')];
-function vai(t){if(arr&&t!=='memorias'){arr=false;sel=null;setTimeout(desMural)}if(t!=='memorias')$('ferr').hidden=true;queueMicrotask(tema);if(ajustando)$('ajnao').click();document.body.dataset.t=t;document.querySelectorAll('.tela').forEach(s=>s.hidden=s.id!==t);abas.forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
+function vai(t){if(t!=='memorias')sel=null;setTimeout(()=>{marca();mede()});queueMicrotask(tema);if(ajustando)$('ajnao').click();document.body.dataset.t=t;document.querySelectorAll('.tela').forEach(s=>s.hidden=s.id!==t);abas.forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
 abas.forEach(b=>b.onclick=()=>vai(b.dataset.t));
 $('dhum').onclick=e=>{if(e.target===$('dhum')){const b=$('dhum').getBoundingClientRect();if(e.clientY<b.top||e.clientY>b.bottom||e.clientX<b.left||e.clientX>b.right)$('dhum').close()}};
 document.querySelectorAll('[data-fecha]').forEach(b=>b.onclick=()=>b.closest('dialog').close());

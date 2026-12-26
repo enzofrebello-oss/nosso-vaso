@@ -1,5 +1,5 @@
 // Guarda o app no aparelho pra abrir sem internet. Mudou algum arquivo? Suba o número da versão.
-const V='nosso-vaso-6',BASE=['./','index.html','vaso3d.js?v=4','nuvem.js?v=6','perguntas.js?v=6','estilo.css?v=6','three.module.min.js','manifest.webmanifest','icones/192.png','icones/512.png','icones/180.png',
+const V='nosso-vaso-7',BASE=['./','index.html','vaso3d.js?v=4','nuvem.js?v=6','perguntas.js?v=6','estilo.css?v=7','three.module.min.js','manifest.webmanifest','icones/192.png','icones/512.png','icones/180.png',
  ...['dm-serif-display-latin-400','patrick-hand-latin-400','figtree-latin-400','figtree-latin-500','figtree-latin-600'].map(f=>`fontes/${f}-normal.woff2`)];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(BASE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('nosso-vaso-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
