@@ -61,7 +61,7 @@ main{flex:1;overflow:hidden;position:relative}
 #cvaso{min-height:100%;display:flex;flex-direction:column;padding:calc(26px + env(safe-area-inset-top,0px)) 0 12px;color:#fff6ee;background:radial-gradient(ellipse 95% 48% at 50% 46%,color-mix(in srgb,var(--cor) 52%,#ffd9dc),transparent),var(--cor)}
 #palco{flex:1;min-height:400px;width:100%;position:relative;overflow:hidden}#passa,#passa button{color:inherit!important}
 #cvaso h2{padding:0 24px}
-body{--cor:#521229}body[data-t=hoje] nav{background:var(--cor)}body[data-t=hoje] nav button{color:#ffe3e4}body[data-t=hoje] nav [aria-current]{color:#fff;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+@property --cor{syntax:'<color>';inherits:true;initial-value:#521229}body{--cor:#521229;transition:--cor .35s}body[data-t=hoje] nav{background:var(--cor)}body[data-t=hoje] nav button{color:#ffe3e4}body[data-t=hoje] nav [aria-current]{color:#fff;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
 #vaso{flex:1;min-height:270px;width:100%;display:block}
 .flor{cursor:pointer}.nova{animation:abre .9s cubic-bezier(.2,1.5,.4,1)}@keyframes abre{from{scale:0}}
 #passa{display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:500;color:var(--vinho)}
@@ -69,13 +69,14 @@ body{--cor:#521229}body[data-t=hoje] nav{background:var(--cor)}body[data-t=hoje]
 #acoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 0 4px}
 #acoes .bt{min-height:64px;line-height:1.2;color:var(--vinho)}#acoes .bt.v{background:#f7b9c7}
 </style>
-<link rel="stylesheet" href="estilo.css?v=7">
+<link rel="stylesheet" href="estilo.css?v=8">
 <main>
 <section class="tela" id="hoje">
 <div id="capa">
 <div id="cdes" aria-hidden="true"></div>
 <div id="cbox" hidden><img id="cfoto" alt="Foto de vocês" draggable="false"></div>
-<div id="topos"><button id="ajusta" hidden>Ajustar</button><button id="trocal">Pôr fotos de vocês</button></div><p id="ajuda" hidden>Arrasta a foto. Usa dois dedos pra aproximar.</p>
+<button class="lado" id="fant" aria-label="Foto anterior" hidden></button><button class="lado" id="fprox" aria-label="Próxima foto" hidden></button><div id="barras" aria-hidden="true"></div>
+<div id="topos"><button id="fixa" aria-pressed="false" hidden>Deixar essa</button><button id="ajusta" hidden>Ajustar</button><button id="trocal">Pôr fotos de vocês</button></div><p id="ajuda" hidden>Arrasta a foto. Usa dois dedos pra aproximar.</p>
 <p class="passa" style="font-size:20px;padding-left:2px" id="nomes"></p><h1 class="passa" id="dias"></h1><p class="passa" id="falta"></p>
 <div id="acoes"><button class="bt" id="pote">Pegar um bilhetinho</button><button class="bt v" id="nova">Nova lembrança</button></div>
 <div id="desce"><button id="vaidia">Nosso dia</button><button id="vaivaso">Ver o vaso</button></div>
@@ -163,7 +164,7 @@ textarea{min-height:110px;resize:vertical}
 <div class="linha"><label><span id="rn1">Teu nome</span><input id="n1" maxlength="24" required autocomplete="off"></label><label><span id="rn2">Nome do amor</span><input id="n2" maxlength="24" required autocomplete="off"></label></div>
 <label>Começo do namoro<input type="date" id="c1" required></label><label>Dia que se conheceram<input type="date" id="c2"></label><label>Primeiro beijo<input type="date" id="c3"></label><label>Primeiro encontro<input type="date" id="c4"></label>
 <div class="linha"><label><span id="rc5">Teu aniversário</span><input type="date" id="c5"></label><label><span id="rc6">Aniversário do amor</span><input type="date" id="c6"></label></div><button class="bt v" style="text-align:center">Guardar</button></form></dialog>
-<dialog id="dfotos"><div class="folha"><h2>Fotos da capa</h2><p style="font-size:16px">Cada dia aparece uma. As fotos das Memórias entram sozinhas.</p>
+<dialog id="dfotos"><div class="folha"><h2>Fotos da capa</h2><p style="font-size:16px">Cada dia aparece uma. As fotos das Memórias entram sozinhas. Na capa, toca do lado direito ou esquerdo da foto pra passar.</p>
 <label>Adicionar fotos<input type="file" id="troca" accept="image/*" multiple></label><div id="grade"></div><button type="button" class="bt v" style="text-align:center" data-fecha>Fechar</button></div></dialog>
 <dialog id="dcarta"><div class="folha" id="cp1"><h2 id="cpt"></h2><button type="button" class="gr" data-tipo="pote"><b>Um bilhete pro potinho</b><small>Curtinho. Sai um por dia, de surpresa.</small></button><button type="button" class="gr" data-tipo="quando"><b>Uma carta "abre quando"</b><small>Fica fechada esperando um momento, tipo um dia ruim ou bater saudade.</small></button><button type="button" class="gr" data-tipo="data"><b>Uma carta com data</b><small>Ninguém abre antes do dia que tu escolher.</small></button><button type="button" class="bt" style="text-align:center" data-fecha>Agora não</button></div>
 <form class="folha" id="fcarta" hidden><h2 id="cp2t"></h2><p id="cp2x" style="font-size:16px"></p><input type="hidden" id="tipo" value="pote">
@@ -235,7 +236,7 @@ function lugar(p){const i=$('cfoto'),W=$('cbox').clientWidth,H=$('cbox').clientH
  if(!p){const z=lim(H/(W*q),1,4);p={z,x:(1-z)/2,y:-Math.max(0,z*q-H/W)*.3}}const z=lim(p.z,1,4);return{z,x:lim(p.x,1-z,0),y:lim(p.y,-z*q*.6,0)}}
 function poe(){const i=$('cfoto'),W=$('cbox').clientWidth;if(!i.naturalWidth||!W)return;const p=lugar(pos);if(ajustando)pos=p;i.style.width=p.z*W+'px';i.style.left=p.x*W+'px';i.style.top=p.y*W+'px';$('zoom').value=p.z}
 $('cfoto').onload=poe;const ro=new ResizeObserver(poe);ro.observe($('cbox'));
-function modo(v){ajustando=v;document.body.classList.toggle('aj',v);for(const k of['topos','acoes','desce'])$(k).hidden=v;for(const k of['ajuda','ajacoes','zoom'])$(k).hidden=!v;if(v){$('hoje').scrollTop=0;pos=lugar(pos)}poe()}
+function modo(v){ajustando=v;document.body.classList.toggle('aj',v);for(const k of['topos','acoes','desce'])$(k).hidden=v;document.querySelectorAll('.lado,#barras').forEach(x=>x.style.display=v?'none':'');for(const k of['ajuda','ajacoes','zoom'])$(k).hidden=!v;if(v){$('hoje').scrollTop=0;pos=lugar(pos)}poe()}
 $('ajusta').onclick=()=>modo(true);$('ajnao').onclick=()=>{pos=cap?.r.pos||null;modo(false)};
 $('ajsim').onclick=async()=>{try{await grava(cap.s,{...(E[cap.s].find(x=>x.id===cap.k)||cap.r),pos});modo(false);desCapa();avisa('Foto ajustada.')}catch{falhou()}};
 function zoom(z,fx,fy){const n=lim(z,1,4),k=n/pos.z;pos={z:n,x:fx-(fx-pos.x)*k,y:fy-(fy-pos.y)*k};poe()}
@@ -247,12 +248,21 @@ cb.onpointermove=e=>{if(!ajustando||!dedos.has(e.pointerId))return;const a=dedos
 cb.onpointerup=cb.onpointercancel=e=>dedos.delete(e.pointerId);
 const fotos=()=>[...E.meta.filter(x=>x.foto).map(x=>({k:x.id,foto:x.foto,r:x,s:'meta'})),...E.mem.filter(m=>m.foto).map(m=>({k:m.id,foto:m.foto,mem:1,r:m,s:'mem'}))];
 let fila=Promise.resolve();const desCapa=k=>fila=fila.then(()=>capa(k)).catch(()=>{});
-async function capa(quero){const l=fotos(),t=iso(new Date()),m=E.meta.find(x=>x.id==='capadia')||{dia:'',k:'',vistos:[]};
- let c=quero?l.find(x=>x.k===quero):m.dia===t?l.find(x=>x.k===m.k):null,cor=m.cor;
+const cores=new WeakMap(),corDaFoto=async b=>{if(!cores.has(b))cores.set(b,await corDe(b));return cores.get(b)};let corAgora='#521229',alvo=null;
+async function capa(quero,passando){if(passando&&quero!==alvo)return;const l=fotos(),t=iso(new Date()),m=E.meta.find(x=>x.id==='capadia')||{dia:'',k:'',vistos:[]};
+ let c=quero?l.find(x=>x.k===quero):m.dia===t||m.fixa?l.find(x=>x.k===m.k):null,cor=m.cor;
  if(l.length&&(!c||c.k!==m.k||m.dia!==t||m.tam!==c.foto.size)){let v=m.vistos;if(!c){let f=l.filter(x=>!v.includes(x.k));if(!f.length){v=[];f=l.length>1?l.filter(x=>x.k!==m.k):l}c=f[Math.floor(Math.random()*f.length)]}
-  cor=await corDe(c.foto);const o={id:'capadia',dia:t,k:c.k,cor,tam:c.foto.size,vistos:[...v.filter(x=>x!==c.k),c.k]};try{await grava('meta',o)}catch{E.meta=E.meta.filter(x=>x.id!=='capadia').concat(o)}}
- if(!ajustando){cap=c||null;pos=c?.r.pos||null;$('cbox').hidden=$('ajusta').hidden=!c;$('cdes').style.display=c?'none':'';if(c){if($('cfoto').src!==url(c))$('cfoto').src=url(c);poe()}}document.body.style.setProperty('--cor',c?cor:'#521229');tema();$('trocal').textContent=l.length?'Fotos':'Pôr fotos de vocês';
+  cor=await corDaFoto(c.foto);const o={id:'capadia',dia:t,k:c.k,cor,tam:c.foto.size,fixa:!quero&&!!m.fixa&&c.k===m.k,vistos:passando?v:[...v.filter(x=>x!==c.k),c.k]};try{await grava('meta',o)}catch{E.meta=E.meta.filter(x=>x.id!=='capadia').concat(o)}}
+ if(!ajustando){const i=$('cfoto');if(c&&i.src!==url(c)){const n=new Image();n.src=url(c);await n.decode().catch(()=>{});if(passando&&quero!==alvo)return;if(passando&&!calmo()&&i.naturalWidth){const v=i.cloneNode();v.removeAttribute('id');v.className='some';$('cbox').append(v);v.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out',fill:'forwards'}).finished.finally(()=>v.remove())}i.src=url(c)}
+  cap=c||null;pos=c?.r.pos||null;$('cbox').hidden=$('ajusta').hidden=!c;$('cdes').style.display=c?'none':'';if(c)poe();
+  const n=l.length,a=c?l.findIndex(x=>x.k===c.k):0,fx=!!E.meta.find(x=>x.id==='capadia')?.fixa;$('fant').hidden=$('fprox').hidden=$('fixa').hidden=$('barras').hidden=n<2;$('fixa').textContent=fx?'Fixada':'Deixar essa';$('fixa').setAttribute('aria-pressed',fx);
+  $('barras').replaceChildren(...(n<2?[]:n<=16?l.map((x,j)=>el('i',j===a?'on':'')):[el('span','',`${a+1} de ${n}`)]))}
+ corAgora=c?cor:'#521229';document.body.style.setProperty('--cor',corAgora);tema();$('trocal').textContent=l.length?'Fotos':'Pôr fotos de vocês';
  const g=$('grade');g.replaceChildren();l.forEach(x=>{const d=el('div',x.k===c?.k?'hj':''),i=el('img');i.src=url(x);i.alt=x.mem?'Foto das Memórias':'Foto da capa';d.append(i);if(!x.mem){const b=el('button','','Tirar');b.onclick=async()=>{try{await tira('meta',x.k);desCapa()}catch{falhou()}};d.append(b)}g.append(d)})}
+// passar as fotos da capa: direita vai, esquerda volta
+function passa(d){const l=fotos();if(ajustando||l.length<2)return;const i=l.findIndex(x=>x.k===(alvo||cap?.k));alvo=l[((i<0?0:i)+d+l.length)%l.length].k;const k=alvo;navigator.vibrate?.(8);fila=fila.then(()=>capa(k,true)).catch(()=>{}).then(()=>{if(alvo===k){alvo=null;const m=fotos(),j=m.findIndex(x=>x.k===k),n=new Image();if(j>=0)n.src=url(m[(j+(d>0?1:m.length-1))%m.length])}})}
+$('fprox').onclick=()=>passa(1);$('fant').onclick=()=>passa(-1);
+$('fixa').onclick=()=>{fila=fila.then(async()=>{const m=E.meta.find(x=>x.id==='capadia');if(!m)return;await grava('meta',{...m,fixa:!m.fixa});avisa(m.fixa?'Voltou a trocar uma foto por dia.':'Essa fica na capa até tu mudar.');await capa()}).catch(falhou)};
 $('trocal').onclick=()=>$('dfotos').showModal();
 $('troca').onchange=async e=>{const l=[...e.target.files];e.target.value='';let um,qt=0,ruim=0;for(const f of l){let b;try{b=await encolhe(f)}catch{ruim++;continue}const k='capa-'+id();try{await grava('meta',{id:k,foto:b});um??=k;qt++}catch{ruim++}}
  if(um){await desCapa(um);$('dfotos').close();if(qt===1){await $('cfoto').decode().catch(()=>{});modo(true)}}if(ruim)avisa(pl(ruim,'foto')+' não entrou. Tenta de novo.')};
@@ -447,7 +457,7 @@ $('baixar').onclick=async()=>{try{const o={app:'nosso-vaso',v:1};for(const k in 
  if(/iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=el('a'),u=URL.createObjectURL(f);a.href=u;a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}}catch(e){if(e?.name!=='AbortError')avisa('Não consegui montar a cópia.')}};
 $('subir').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=='nosso-vaso')throw 0;for(const k in E)for(const x of o[k]||[]){if(typeof x?.id!=='string')continue;if(x.foto){if(!String(x.foto).startsWith('data:image/'))continue;x.foto=await(await fetch(x.foto)).blob()}if(x.id==='nuvem')continue;delete x.fp;if(x.dono&&nv?.st.uid&&x.dono!==nv.st.uid&&k==='carta')continue;delete x.dono;await grava(k,x)}usaCasal();tudo();avisa('Cópia aberta.')}catch{avisa('Esse arquivo não é uma cópia do app.')}};
 // ---- geral
-function tema(){const t=document.body.dataset.t;document.querySelector('meta[name=theme-color]').content=t==='hoje'?getComputedStyle(document.body).getPropertyValue('--cor').trim():t==='memorias'?'#b9dbf0':t==='cartinhas'?'#f6c3cd':'#ffc9d2'}
+function tema(){const t=document.body.dataset.t;document.querySelector('meta[name=theme-color]').content=t==='hoje'?corAgora:t==='memorias'?'#b9dbf0':t==='cartinhas'?'#f6c3cd':'#ffc9d2'}
 function tudo(){desHoje();desMural();desCartas();desNos();desLig();desDia();if($('dsoh').open)desSoh()}
 const abas=[...document.querySelectorAll('nav button')];
 function vai(t){if(t!=='memorias')sel=null;setTimeout(()=>{marca();mede()});queueMicrotask(tema);if(ajustando)$('ajnao').click();document.body.dataset.t=t;document.querySelectorAll('.tela').forEach(s=>s.hidden=s.id!==t);abas.forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
