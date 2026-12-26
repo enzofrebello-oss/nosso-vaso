@@ -34,6 +34,7 @@ main{flex:1;overflow:hidden;position:relative}
 #hoje{padding:0;background:var(--rosa)}
 #capa{position:relative;min-height:100%;background:var(--cor);color:#fff6ee;display:flex;flex-direction:column;justify-content:flex-end;padding:0 20px 14px;overflow:hidden}
 #cbox,#cdes{position:absolute;left:0;top:0;width:100%;height:78%;overflow:hidden;-webkit-mask-image:linear-gradient(#000 50%,rgba(0,0,0,.76) 64%,rgba(0,0,0,.3) 82%,transparent);mask-image:linear-gradient(#000 50%,rgba(0,0,0,.76) 64%,rgba(0,0,0,.3) 82%,transparent)}
+#cdes{background:#521229 url(icones/512.png) 50% 12%/112% auto no-repeat;-webkit-mask-image:linear-gradient(#000 40%,transparent 82%);mask-image:linear-gradient(#000 40%,transparent 82%)}
 #cfoto{position:absolute;max-width:none;-webkit-user-drag:none;user-select:none;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 .aj #cbox{touch-action:none;cursor:grab}.aj #capa>.passa{pointer-events:none}.aj #hoje{overflow:hidden}
 #ajuda{position:absolute!important;left:16px;right:16px;top:calc(16px + env(safe-area-inset-top,0px));background:rgba(20,8,14,.66);color:#fff;border-radius:18px;padding:11px 14px;font:500 15px/1.3 Figtree,system-ui,sans-serif!important;text-align:center}
@@ -59,7 +60,7 @@ body{--cor:#521229}body[data-t=hoje] nav{background:var(--cor)}body[data-t=hoje]
 <main>
 <section class="tela" id="hoje">
 <div id="capa">
-<svg id="cdes" viewBox="0 0 390 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="390" height="520" fill="#f58ca3"/><g transform="translate(120 210) rotate(-14) scale(2.1)"><use href="#lirio"/></g><g transform="translate(318 330) rotate(20) scale(1.5)"><use href="#lirio"/></g><g transform="translate(330 96) rotate(40) scale(1.1)"><use href="#lirio"/></g></svg>
+<div id="cdes" aria-hidden="true"></div>
 <div id="cbox" hidden><img id="cfoto" alt="Foto de vocês" draggable="false"></div>
 <div id="topos"><button id="ajusta" hidden>Ajustar</button><button id="trocal">Pôr fotos de vocês</button></div><p id="ajuda" hidden>Arrasta a foto. Usa dois dedos pra aproximar.</p>
 <p class="passa" style="font-size:20px;padding-left:2px" id="nomes"></p><h1 class="passa" id="dias"></h1><p class="passa" id="falta"></p>
@@ -108,7 +109,7 @@ h3{font-size:23px;margin:26px 0 10px}
 #fplano{display:flex;gap:10px;margin-top:12px}
 </style>
 <section class="tela" id="cartinhas" hidden><div class="topo"><h2>Cartinhas</h2><button class="mais" id="escrever">Escrever</button></div><div class="lista" id="cartas"></div></section>
-<section class="tela" id="nos" hidden><h2>Nós</h2><h3>Datas</h3><div class="lista" id="datas"></div><h3>Planos</h3><div class="lista" id="planos"></div><form id="fplano"><input id="plano" aria-label="Novo plano" placeholder="Um lugar, um rolê..." maxlength="120" required><button class="mais">Pôr</button></form><h3>Nosso app</h3><div class="lista"><button class="item" id="edcasal"><b>Mudar nomes e datas</b></button><button class="item" id="baixar"><span><b>Baixar uma cópia</b><small>Fotos, cartinhas e planos num arquivo só</small></span></button><label class="item" style="cursor:pointer;position:relative"><span><b>Abrir uma cópia</b><small>Junta com o que já tem aqui</small></span><input type="file" id="subir" accept=".json,application/json" style="position:absolute;inset:0;opacity:0"></label></div></section>
+<section class="tela" id="nos" hidden><h2>Nós</h2><h3>Datas</h3><div class="lista" id="datas"></div><h3>Planos</h3><div class="lista" id="planos"></div><form id="fplano"><input id="plano" aria-label="Novo plano" placeholder="Um lugar, um rolê..." maxlength="120" required><button class="mais">Pôr</button></form><h3>Os dois celulares</h3><div class="lista"><div class="item" id="lig"><span><b id="ligt"></b><small id="ligs"></small></span></div><button class="item" id="ligar"><b>Já tenho um código</b></button><button class="item" id="conv"><span><b id="convt"></b><small>Um código que só vale uma vez</small></span></button><button class="item" id="conveu"><span><b>Código pra mim</b><small>Se eu trocar de celular</small></span></button></div><h3>Só meu</h3><div class="lista"><button class="item" id="abresoh"><span><b>Meu cantinho</b><small>O que eu quero lembrar. Não aparece no outro celular</small></span></button></div><h3>Nosso app</h3><div class="lista"><button class="item" id="edcasal"><b>Mudar nomes e datas</b></button><button class="item" id="baixar"><span><b>Baixar uma cópia</b><small>Tudo num arquivo só, com o teu cantinho junto</small></span></button><label class="item" style="cursor:pointer;position:relative"><span><b>Abrir uma cópia</b><small>Junta com o que já tem aqui</small></span><input type="file" id="subir" accept=".json,application/json" style="position:absolute;inset:0;opacity:0"></label></div></section>
 </main>
 <style>
 nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--papel);padding:4px 6px calc(8px + env(safe-area-inset-bottom,0px));flex:none}
@@ -134,10 +135,14 @@ textarea{min-height:110px;resize:vertical}
 <label>Data<input type="date" id="data" required></label>
 <label>História<textarea id="hist" maxlength="3000" placeholder="Conta como foi"></textarea></label>
 <div class="linha"><button type="button" class="bt" data-fecha>Cancelar</button><button class="bt v" id="salvamem">Guardar</button></div></form></dialog>
-<dialog id="dcasal"><form class="folha" id="fcasal"><h2>Nosso vaso</h2><p style="font-size:16px">Só pra deixar com a cara de vocês. Fica guardado neste aparelho.</p>
-<div class="linha"><label>Teu nome<input id="n1" maxlength="24" required autocomplete="off"></label><label>Nome do amor<input id="n2" maxlength="24" required autocomplete="off"></label></div>
+<dialog id="dinst"><div class="folha"><h2>Primeiro, põe na tela de início</h2><p>Assim o app abre inteiro e guarda tudo no lugar certo.</p><ol style="margin:0;padding-left:22px;display:grid;gap:8px"><li>Toca em <b>Compartilhar</b> (o quadrado com a seta pra cima). Se não aparecer, toca nos três pontinhos.</li><li>Escolhe <b>Adicionar à Tela de Início</b>.</li><li>Abre pelo ícone do lírio.</li></ol><button type="button" class="bt" style="text-align:center;background:var(--claro)" id="aquimesmo">Continuar por aqui mesmo</button></div></dialog>
+<dialog id="dcod"><form class="folha" id="fcod"><h2>Entrar com código</h2><p style="font-size:16px">O código chega pelo teu amor. Cada um só vale uma vez.</p><label>Código<input id="cod" required minlength="10" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE-FGHIJ" style="font-size:24px;letter-spacing:.06em;text-align:center"></label><p id="coderro" role="alert" style="color:#a01840;font-weight:500" hidden></p><div class="linha"><button type="button" class="bt" data-fecha>Voltar</button><button class="bt v" id="codok">Entrar</button></div></form></dialog>
+<dialog id="dconv"><div class="folha"><h2 id="cvt"></h2><p id="cvx" style="font-size:16px"></p><p id="cvc" style="font:600 30px/1.2 Figtree,system-ui,sans-serif;letter-spacing:.06em;text-align:center;background:#fff;border-radius:16px;padding:18px 6px;user-select:all;-webkit-user-select:all"></p><div class="linha"><button type="button" class="bt" id="cvcopia">Copiar</button><button type="button" class="bt v" id="cvmanda">Mandar</button></div><button type="button" class="bt" style="text-align:center" data-fecha>Fechar</button></div></dialog>
+<dialog id="dsoh"><div class="folha"><h2>Meu cantinho</h2><p style="font-size:16px">Gostos, tamanhos, ideias de presente. Só aparece pra ti.</p><form id="fsoh" style="display:grid;gap:10px"><label>Tipo<select id="sohtipo"><option value="gosta">Coisa que o amor gosta</option><option value="presente">Ideia de presente</option></select></label><label>O que é<input id="sohtxt" maxlength="200" required autocomplete="off"></label><button class="bt v" style="text-align:center">Guardar</button></form><div class="lista" id="sohlista"></div><button type="button" class="bt" style="text-align:center;background:var(--claro)" data-fecha>Fechar</button></div></dialog>
+<dialog id="dcasal"><form class="folha" id="fcasal"><h2>Nosso vaso</h2><p style="font-size:16px">Só pra deixar com a cara de vocês. </p><button type="button" class="bt" id="temcod" style="text-align:center;background:var(--claro)">Já tenho um código</button>
+<div class="linha"><label><span id="rn1">Teu nome</span><input id="n1" maxlength="24" required autocomplete="off"></label><label><span id="rn2">Nome do amor</span><input id="n2" maxlength="24" required autocomplete="off"></label></div>
 <label>Começo do namoro<input type="date" id="c1" required></label><label>Dia que se conheceram<input type="date" id="c2"></label><label>Primeiro beijo<input type="date" id="c3"></label><label>Primeiro encontro<input type="date" id="c4"></label>
-<div class="linha"><label>Teu aniversário<input type="date" id="c5"></label><label>Aniversário do amor<input type="date" id="c6"></label></div><button class="bt v" style="text-align:center">Guardar</button></form></dialog>
+<div class="linha"><label><span id="rc5">Teu aniversário</span><input type="date" id="c5"></label><label><span id="rc6">Aniversário do amor</span><input type="date" id="c6"></label></div><button class="bt v" style="text-align:center">Guardar</button></form></dialog>
 <dialog id="dfotos"><div class="folha"><h2>Fotos da capa</h2><p style="font-size:16px">Cada dia aparece uma. As fotos das Memórias entram sozinhas.</p>
 <label>Adicionar fotos<input type="file" id="troca" accept="image/*" multiple></label><div id="grade"></div><button type="button" class="bt v" style="text-align:center" data-fecha>Fechar</button></div></dialog>
 <dialog id="dcarta"><form class="folha" id="fcarta"><h2>Nova cartinha</h2>
@@ -148,6 +153,7 @@ textarea{min-height:110px;resize:vertical}
 <div class="linha"><button type="button" class="bt" data-fecha>Cancelar</button><button class="bt v">Guardar</button></div></form></dialog>
 <dialog id="ver"><div class="folha"><img id="vfoto" alt="" hidden><h2 id="vt"></h2><p id="vd" style="font-size:15px"></p><p id="vx" class="txt"></p>
 <div class="linha" id="vacoes"><button class="bt" id="apaga">Apagar</button><button class="bt" id="edita">Editar</button></div><button class="bt v" style="text-align:center" data-fecha>Fechar</button></div></dialog>
+<script src="nuvem.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -157,11 +163,19 @@ const hoje=()=>dia(iso(new Date())),dif=(a,b)=>Math.round((b-a)/864e5),br=s=>dia
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6),pl=(n,s)=>n+' '+s+(n===1?'':'s');
 let INICIO=iso(new Date()),DATAS=[];const CAB=7;
 // ---- guardar no aparelho
-let db=null,E={mem:[],carta:[],plano:[],meta:[]};
-const abrir=()=>new Promise((ok,no)=>{const r=indexedDB.open('nosso-vaso',1);r.onupgradeneeded=()=>['mem','carta','plano','meta'].forEach(s=>r.result.createObjectStore(s,{keyPath:'id'}));r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);setTimeout(()=>no(new Error('tempo')),4000)});
-const op=(s,m,f)=>new Promise((ok,no)=>{const t=db.transaction(s,m),r=f(t.objectStore(s));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)});
-async function grava(s,o){if(db)await op(s,'readwrite',x=>x.put(o));const i=E[s].findIndex(x=>x.id===o.id);i<0?E[s].push(o):E[s][i]=o}
-async function tira(s,i){if(db)await op(s,'readwrite',x=>x.delete(i));E[s]=E[s].filter(x=>x.id!==i)}
+let db=null,E={mem:[],carta:[],plano:[],meta:[],segredo:[]},nv=null;
+const abrir=()=>new Promise((ok,no)=>{const r=indexedDB.open('nosso-vaso',2);r.onupgradeneeded=()=>['mem','carta','plano','meta','segredo','fila'].forEach(s=>r.result.objectStoreNames.contains(s)||r.result.createObjectStore(s,{keyPath:'id'}));r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();ok(r.result)};r.onerror=()=>no(r.error);setTimeout(()=>no(new Error('tempo')),6000)});
+const op=(s,m,f)=>new Promise((ok,no)=>{const t=db.transaction(s,m),r=f(t.objectStore(Array.isArray(s)?s[0]:s),t);t.oncomplete=()=>ok(r?.result);t.onerror=t.onabort=()=>no(t.error)});
+// o que vai pro outro celular: o pote do dia e a capa do dia são de cada aparelho
+const sobe=(s,i)=>s!=='meta'||i==='casal'||i.startsWith('capa-');
+const naFila=(t,s,i,lixo)=>{const f=t.objectStore('fila'),k=s+'/'+i,g=f.get(k);g.onsuccess=()=>f.put({id:k,s,k:i,n:id(),lixo:[...(g.result?.lixo||[]),...(lixo?[lixo]:[])]})};
+const naMem=(s,o)=>{const i=E[s].findIndex(x=>x.id===o.id);i<0?E[s].push(o):E[s][i]=o};
+async function grava(s,o){const v=E[s].find(x=>x.id===o.id),lixo=v?.fp&&v.fp!==o.fp?v.fp:null;if(db)await op([s,'fila'],'readwrite',(x,t)=>{if(sobe(s,o.id))naFila(t,s,o.id,lixo);return x.put(o)});naMem(s,o);if(sobe(s,o.id))nv?.logo()}
+async function tira(s,i){const v=E[s].find(x=>x.id===i);if(db)await op([s,'fila'],'readwrite',(x,t)=>{if(sobe(s,i))naFila(t,s,i,v?.fp);return x.delete(i)});E[s]=E[s].filter(x=>x.id!==i);if(sobe(s,i))nv?.logo()}
+// ligação com a nuvem: escreve sem pôr na fila
+const daFila=(q,f)=>op('fila','readwrite',x=>{const g=x.get(q.id);g.onsuccess=()=>{if(g.result?.n===q.n)f(x,g.result)};return g});
+const API={E,sobe,poe:async(s,o)=>{await op(s,'readwrite',x=>x.put(o));naMem(s,o)},some:async(s,i)=>{await op(s,'readwrite',x=>x.delete(i));E[s]=E[s].filter(x=>x.id!==i)},fila:()=>op('fila','readonly',x=>x.getAll()),solta:q=>daFila(q,x=>x.delete(q.id)),erro:q=>daFila(q,(x,v)=>x.put({...v,erro:true})),marca:(s,i)=>op([s,'fila'],'readwrite',(x,t)=>naFila(t,s,i)),mudou:()=>{usaCasal();tudo()},estado:()=>desLig()};
+const ligado=()=>!!nv?.st.ligado,meu=c=>!c.dono||!nv?.st.uid||c.dono===nv.st.uid,nome=eu=>{const c=E.meta.find(x=>x.id==='casal');return(nv?.st.lugar===2)===eu?c?.n2||'teu amor':c?.n1||'teu amor'};
 let tav;function avisa(t){$('aviso').textContent=t;$('aviso').hidden=false;clearTimeout(tav);tav=setTimeout(()=>$('aviso').hidden=true,3500)}
 const falhou=()=>avisa('Não consegui guardar. Tenta de novo.');
 // ---- fotos
@@ -185,10 +199,11 @@ function desHoje(){
  window.vasoAgora={l:l.slice(vaso*CAB,vaso*CAB+CAB),nova};window.vaso3d?.(window.vasoAgora);nova=null;$('qual').textContent=l.length?(tot>1?`Vaso ${vaso+1} de ${tot}`:'Gira com o dedo e toca numa flor'):'O vaso tá esperando a primeira flor';
  $('ant').hidden=$('prox').hidden=tot<2;$('ant').disabled=!vaso;$('prox').disabled=vaso===tot-1}
 $('ant').onclick=()=>{vaso--;desHoje()};$('prox').onclick=()=>{vaso++;desHoje()};
-$('pote').onclick=async()=>{const l=E.carta.filter(c=>c.tipo==='pote'),t=iso(new Date());if(!l.length){abreCarta();avisa('O potinho tá vazio. Escreve o primeiro bilhete.');return}
+const potinho=()=>E.carta.filter(c=>c.tipo==='pote'&&!(ligado()&&meu(c)));
+$('pote').onclick=async()=>{const l=potinho(),t=iso(new Date());if(!l.length){abreCarta();avisa(ligado()?`Ainda não tem bilhete de ${nome(false)}. Deixa um teu aqui.`:'O potinho tá vazio. Escreve o primeiro bilhete.');return}
  let m=E.meta.find(x=>x.id==='pote')||{id:'pote',dia:'',carta:'',lidos:[]},c=m.dia===t&&l.find(x=>x.id===m.carta);
  if(!c){let r=l.filter(x=>!m.lidos.includes(x.id));if(!r.length){m={...m,lidos:[]};r=l}c=r[Math.floor(Math.random()*r.length)];try{await grava('meta',{id:'pote',dia:t,carta:c.id,lidos:[...m.lidos,c.id]})}catch{falhou()}}
- navigator.vibrate?.(40);verCarta(c,'Bilhete de hoje','Amanhã tem outro')};
+ navigator.vibrate?.(40);verCarta(c,'Bilhete de hoje',(ligado()?'De '+nome(false)+'. ':'')+'Amanhã tem outro')};
 // ---- foto de capa e cor tirada dela
 async function corDe(b){const u=URL.createObjectURL(b);try{const im=new Image();im.src=u;await im.decode();const c=el('canvas');c.width=c.height=40;const x=c.getContext('2d');x.drawImage(im,0,0,40,40);const d=x.getImageData(0,16,40,24).data;let X=0,Y=0,S=0,n=0;
  for(let i=0;i<d.length;i+=4){const[r,g,b]=[d[i]/255,d[i+1]/255,d[i+2]/255],M=Math.max(r,g,b),m=Math.min(r,g,b),k=M-m;n++;if(k<.02)continue;const h=(M===r?((g-b)/k+6)%6:M===g?(b-r)/k+2:(r-g)/k+4)*Math.PI/3;X+=Math.cos(h)*k;Y+=Math.sin(h)*k;S+=k}
@@ -223,25 +238,28 @@ $('troca').onchange=async e=>{const l=[...e.target.files];e.target.value='';let 
 const proVaso=()=>$('cvaso').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('desce').onclick=proVaso;
 // ---- memórias
 function desMural(){const g=$('mural');g.replaceChildren();if(!E.mem.length)g.append(el('p','vazio','Ainda não tem nada colado aqui.'));
- porData().reverse().forEach(m=>{const b=el('button','pol');if(m.foto){const i=el('img');i.src=url(m);i.alt='';i.loading='lazy';b.append(i)}else b.append(el('span','sem','Falta a foto'));b.append(el('b','',m.titulo),el('small','',br(m.data)));b.onclick=()=>verMem(m);g.append(b)})}
+ porData().reverse().forEach(m=>{const b=el('button','pol');if(m.foto){const i=el('img');i.src=url(m);i.alt='';i.loading='lazy';b.append(i)}else b.append(el('span','sem',m.fp?'Foto chegando':'Falta a foto'));b.append(el('b','',m.titulo),el('small','',br(m.data)));b.onclick=()=>verMem(m);g.append(b)})}
 let atual=null,fotoNova=null,lendo=null;
 function abreMem(m){atual=m||null;fotoNova=null;lendo=null;$('fmem').reset();$('tmem').textContent=m?'Editar lembrança':'Nova lembrança';$('titulo').value=m?.titulo||'';$('data').value=m?.data||iso(new Date());$('hist').value=m?.hist||'';$('previa').hidden=!m?.foto;if(m?.foto)$('previa').src=url(m);$('dmem').showModal()}
 $('nova').onclick=$('nova2').onclick=()=>abreMem();
 $('foto').onchange=e=>{const f=e.target.files[0];if(!f)return;const p=lendo=encolhe(f).then(b=>{if(p!==lendo)return;fotoNova=b;$('previa').src=url({foto:b});$('previa').hidden=false}).catch(()=>{if(p===lendo){e.target.value='';avisa('Não consegui abrir essa foto. Tenta outra.')}})};
-$('fmem').onsubmit=async e=>{e.preventDefault();const b=$('salvamem');b.disabled=true;try{await lendo;const m={id:atual?.id||id(),titulo:$('titulo').value.trim()||'Sem título',data:$('data').value,hist:$('hist').value.trim(),foto:fotoNova||atual?.foto||null,pos:fotoNova?null:atual?.pos||null},era=!atual;await grava('mem',m);
+$('fmem').onsubmit=async e=>{e.preventDefault();const b=$('salvamem');b.disabled=true;try{await lendo;const m={id:atual?.id||id(),titulo:$('titulo').value.trim()||'Sem título',data:$('data').value,hist:$('hist').value.trim(),foto:fotoNova||atual?.foto||null,pos:fotoNova?null:atual?.pos||null,fp:fotoNova?undefined:atual?.fp,dono:atual?.dono},era=!atual;await grava('mem',m);
  if(era){nova=m.id;vaso=Math.floor(porData().findIndex(x=>x.id===m.id)/CAB);navigator.vibrate?.([30,40,60])}$('dmem').close();tudo();if(era&&!$('hoje').hidden)proVaso();avisa(era?'Nasceu mais um lírio no vaso.':'Lembrança atualizada.')}catch{falhou()}b.disabled=false};
 let acao=null;
 function mostra(t,d,x,m,apagar,editar){$('vt').textContent=t;$('vd').textContent=d;$('vx').textContent=x;$('vfoto').hidden=!m?.foto;if(m?.foto){$('vfoto').src=url(m);$('vfoto').alt=t}else $('vfoto').removeAttribute('src');acao={apagar,editar};$('apaga').textContent='Apagar';$('apaga').dataset.ok='';$('vacoes').hidden=!apagar;$('edita').hidden=!editar;$('ver').showModal();$('ver').scrollTop=0}
-const verMem=m=>mostra(m.titulo,br(m.data),m.hist||'Ainda sem história. Toca em Editar pra contar como foi.',m,()=>tira('mem',m.id),()=>abreMem(m));
-const verCarta=(c,t,d)=>mostra(t,d,c.texto,null,()=>tira('carta',c.id));
+const verMem=m=>mostra(m.titulo,br(m.data),m.hist||'Ainda sem história. Toca em Editar pra contar como foi.',m,()=>tira('mem',m.id),()=>abreMem(E.mem.find(x=>x.id===m.id)||m));
+const verCarta=(c,t,d)=>mostra(t,d,c.texto,null,meu(c)?()=>tira('carta',c.id):null);
 $('apaga').onclick=async()=>{const b=$('apaga');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Apagar mesmo?';return}try{await acao.apagar();$('ver').close();tudo()}catch{falhou()}};
 $('edita').onclick=()=>{$('ver').close();acao.editar()};
 // ---- cartinhas
-function desCartas(){const g=$('cartas');g.replaceChildren();const n=E.carta.filter(c=>c.tipo==='pote').length;
+function desCartas(){const g=$('cartas');g.replaceChildren();const n=potinho().length,lg=ligado();
  const item=(t,s,k,f)=>{const b=el('button','item'),d=el('span');d.append(el('b','',t),el('small','',s));b.append(d,el('span','num',k));b.onclick=f;g.append(b)};
- item('Potinho',n?`${pl(n,'bilhete')} dentro, sai um por dia`:'Vazio por enquanto',n?'Pegar':'Escrever',()=>$('pote').click());
- E.carta.filter(c=>c.tipo!=='pote').forEach(c=>{if(c.tipo==='quando')item('Abre quando '+c.quando,'Fechada até tu precisar','Abrir',()=>verCarta(c,'Abre quando '+c.quando,''));
-  else{const f=dif(hoje(),dia(c.abre));item(f>0?'Cartinha trancada':'Cartinha liberada',(f>0?'Abre em ':'Era pra ')+br(c.abre),f>0?pl(f,'dia'):'Abrir',()=>f>0?avisa('Calma, faltam '+pl(f,'dia')+'.'):verCarta(c,'Cartinha do tempo',br(c.abre)))}})}
+ item('Potinho',n?`${pl(n,'bilhete')} ${lg?'de '+nome(false):'dentro'}, sai um por dia`:lg?`Esperando um bilhete de ${nome(false)}`:'Vazio por enquanto',n?'Pegar':'Escrever',()=>$('pote').click());
+ const cart=c=>{const eu=lg&&meu(c),de=lg&&!eu?'De '+nome(false)+'. ':'';if(c.tipo==='pote')item(c.texto.length>44?c.texto.slice(0,42)+'...':c.texto,'Teu bilhete no potinho','Ver',()=>verCarta(c,'Teu bilhete','No potinho'));
+  else if(c.tipo==='quando')item('Abre quando '+c.quando,eu?'Tu que escreveu':de+'Fechada até tu precisar',eu?'Ver':'Abrir',()=>verCarta(c,'Abre quando '+c.quando,eu?'Tu que escreveu':de.trim()));
+  else{const f=dif(hoje(),dia(c.abre));item(f>0?'Cartinha trancada':'Cartinha liberada',de+(f>0?'Abre em ':'Era pra ')+br(c.abre),eu?'Ver':f>0?pl(f,'dia'):'Abrir',()=>f>0&&!eu?avisa('Calma, faltam '+pl(f,'dia')+'.'):verCarta(c,eu?'Tua cartinha':'Cartinha do tempo',br(c.abre)))}};
+ E.carta.filter(c=>c.tipo!=='pote'&&!(lg&&meu(c))).forEach(cart);
+ if(lg){const m=E.carta.filter(meu);if(m.length){g.append(el('h3','','As que tu escreveu'));m.forEach(cart)}}}
 function tipo(){const t=$('tipo').value;$('lq').hidden=t!=='quando';$('ld').hidden=t!=='data';$('quando').required=t==='quando';$('abre').required=t==='data'}
 function abreCarta(){$('fcarta').reset();tipo();$('abre').min=iso(new Date(Date.now()+864e5));$('dcarta').showModal()}
 $('tipo').onchange=tipo;$('escrever').onclick=abreCarta;
@@ -251,11 +269,30 @@ function desNos(){const h=hoje(),g=$('datas');g.replaceChildren();DATAS.map(([t,
  const q=$('planos');q.replaceChildren();if(!E.plano.length)q.append(el('p','vazio','Nenhum plano ainda. Bota o primeiro aqui embaixo.'));
  E.plano.forEach(p=>{const d=el('div','item'),l=el('label'),c=el('input');c.type='checkbox';c.id='pl-'+p.id;c.checked=p.ok;c.onchange=async()=>{try{await grava('plano',{...p,ok:c.checked});desNos()}catch{falhou()}};l.append(c,el('span',p.ok?'feito':'',p.texto));const a=el('button','num','Tirar');a.style.background='none';a.onclick=async()=>{try{await tira('plano',p.id);desNos()}catch{falhou()}};d.append(l,a);q.append(d)})}
 $('fplano').onsubmit=async e=>{e.preventDefault();const t=$('plano').value.trim();if(!t)return;try{await grava('plano',{id:id(),texto:t,ok:false});$('plano').value='';desNos()}catch{falhou()}};
+// ---- os dois celulares
+function desLig(){if(!nv){for(const k of['ligar','conv','conveu'])$(k).hidden=true;$('ligt').textContent='Só neste aparelho';$('ligs').textContent='Aqui não dá pra ligar os dois';return}
+ const s=nv.st,on=s.ligado&&!s.fora;$('ligar').hidden=on;$('conv').hidden=$('conveu').hidden=!on;
+ $('ligt').textContent=on?s.erros?pl(s.erros,'coisa')+' não subiu':!s.rede?'Sem conexão agora':'Ligado':s.fora?'Este celular saiu':'Só neste celular';
+ $('ligs').textContent=on?s.erros?'O resto tá guardado. Tenta editar e guardar de novo':s.pend?`${pl(s.pend,'coisa')} pra subir quando a internet voltar`:!s.rede?'Quando voltar, eu atualizo sozinho':(s.outro?'Os dois celulares tão juntos. ':`Falta ${nome(false)} entrar. `)+(s.ultima?'Guardado às '+new Date(s.ultima).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):''):s.fora?'Pede um código novo pra voltar. Nada se perdeu aqui':'Entra com um código pra juntar os dois';
+ $('convt').textContent=s.outro?`Código novo pra ${nome(false)}`:`Chamar ${nome(false)}`}
+let codEm=null;const abreCod=()=>{$('fcod').reset();$('coderro').hidden=true;$('dcod').showModal()};
+$('ligar').onclick=$('temcod').onclick=abreCod;
+$('fcod').onsubmit=async e=>{e.preventDefault();const b=$('codok');b.disabled=true;b.textContent='Entrando...';$('coderro').hidden=true;try{const tudoCerto=await nv.entra($('cod').value.trim());$('dcod').close();usaCasal();tudo();if(casal())$('dcasal').close();avisa(tudoCerto?'Pronto, celular ligado.':'Entrou. O resto chega quando a internet melhorar.')}catch(x){$('coderro').textContent=x.message;$('coderro').hidden=false}b.disabled=false;b.textContent='Entrar'};
+async function chama(outro){try{codEm=await nv.convite(outro);$('cvt').textContent=outro?`Pra ${nome(false)}`:'Pro teu celular novo';$('cvx').textContent=`Instala o app, toca em "Já tenho um código" e escreve isto. Vale 7 dias e só uma vez.`;$('cvc').textContent=codEm;$('dconv').showModal()}catch{avisa('Não consegui fazer o código. Confere a internet.')}}
+$('conv').onclick=()=>chama(true);$('conveu').onclick=()=>chama(false);
+$('cvcopia').onclick=async()=>{try{await navigator.clipboard.writeText(codEm);avisaEm('cvcopia','Copiado')}catch{avisaEm('cvcopia','Segura nele')}};
+const avisaEm=(k,x)=>{const b=$(k),v=b.textContent;if(v===x)return;b.textContent=x;setTimeout(()=>b.textContent=v,1800)};
+$('cvmanda').onclick=async()=>{const text=`Nosso app: ${location.origin+location.pathname}\n\nPõe na tela de início, abre pelo ícone e toca em "Já tenho um código":\n\n${codEm}`;if(navigator.share)await navigator.share({text}).catch(()=>{});else{await navigator.clipboard?.writeText(text).catch(()=>{});avisaEm('cvmanda','Copiado')}};
+// ---- só meu
+function desSoh(){const g=$('sohlista');g.replaceChildren();const l=[...E.segredo].sort((a,b)=>a.cat<b.cat?-1:a.cat>b.cat?1:a.id<b.id?-1:1);if(!l.length)g.append(el('p','vazio','Nada aqui ainda.'));
+ l.forEach(x=>{const d=el('div','item');d.style.background='#fff';const s=el('span');s.append(el('b','',x.texto),el('small','',x.cat==='presente'?'Ideia de presente':'Gosta'));const a=el('button','num','Tirar');a.style.background='none';a.onclick=async()=>{try{await tira('segredo',x.id);desSoh()}catch{falhou()}};d.append(s,a);g.append(d)})}
+$('abresoh').onclick=()=>{desSoh();$('dsoh').showModal();$('dsoh').scrollTop=0};
+$('fsoh').onsubmit=async e=>{e.preventDefault();const x=$('sohtxt').value.trim();if(!x)return;try{await grava('segredo',{id:id(),texto:x,cat:$('sohtipo').value});$('sohtxt').value='';desSoh()}catch{falhou()}};
 // ---- nomes e datas do casal
 const casal=()=>E.meta.find(x=>x.id==='casal');
 function usaCasal(){const c=casal();if(!c)return;INICIO=c.c1;$('nomes').textContent=c.n1+' e '+c.n2;DATAS=[['Dia que a gente se conheceu',c.c2],['Primeiro beijo',c.c3],['Primeiro encontro',c.c4],['Aniversário de namoro',c.c1],['Aniversário de '+c.n1,c.c5],['Aniversário de '+c.n2,c.c6]].filter(x=>x[1])}
-const CP=['n1','n2','c1','c2','c3','c4','c5','c6'];function abreCasal(){const c=casal();$('c1').max=iso(new Date());for(const k of CP)$(k).value=c?.[k]||'';$('dcasal').showModal()}
-$('dcasal').addEventListener('cancel',e=>{if(!casal())e.preventDefault()});$('edcasal').onclick=abreCasal;
+const CP=['n1','n2','c1','c2','c3','c4','c5','c6'];function abreCasal(){const c=casal();$('c1').max=iso(new Date());for(const k of CP)$(k).value=c?.[k]||'';const d=nv?.st.lugar===2;[['rn1','rn2','Teu nome','Nome do amor'],['rc5','rc6','Teu aniversário','Aniversário do amor']].forEach(([a,b,x,y])=>{$(a).textContent=d?y:x;$(b).textContent=d?x:y});$('temcod').hidden=!!c||!nv;$('dcasal').showModal()}
+$('aquimesmo').onclick=()=>$('dinst').close();$('dcasal').addEventListener('cancel',e=>{if(!casal())e.preventDefault()});$('edcasal').onclick=abreCasal;
 $('fcasal').onsubmit=async e=>{e.preventDefault();const novo=!casal(),o={id:'casal'};for(const k of CP)o[k]=$(k).value.trim();try{await grava('meta',o);
  if(novo&&!E.mem.length)for(const[k,t]of[['c2','Dia que a gente se conheceu'],['c3','Primeiro beijo'],['c4','Primeiro encontro'],['c1','O pedido de namoro']])if(o[k])await grava('mem',{id:'d-'+k,titulo:t,data:o[k],hist:'',foto:null});
  $('dcasal').close();vaso=null;usaCasal();tudo()}catch{falhou()}};
@@ -263,10 +300,10 @@ $('fcasal').onsubmit=async e=>{e.preventDefault();const novo=!casal(),o={id:'cas
 const b64=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)});
 $('baixar').onclick=async()=>{try{const o={app:'nosso-vaso',v:1};for(const k in E)o[k]=await Promise.all(E[k].map(async x=>x.foto?{...x,foto:await b64(x.foto)}:x));const n='nosso-vaso-'+iso(new Date())+'.json',f=new File([JSON.stringify(o)],n,{type:'application/json'});
  if(/iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=el('a'),u=URL.createObjectURL(f);a.href=u;a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}}catch(e){if(e?.name!=='AbortError')avisa('Não consegui montar a cópia.')}};
-$('subir').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=='nosso-vaso')throw 0;for(const k in E)for(const x of o[k]||[]){if(typeof x?.id!=='string')continue;if(x.foto){if(!String(x.foto).startsWith('data:image/'))continue;x.foto=await(await fetch(x.foto)).blob()}await grava(k,x)}usaCasal();tudo();avisa('Cópia aberta.')}catch{avisa('Esse arquivo não é uma cópia do app.')}};
+$('subir').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=='nosso-vaso')throw 0;for(const k in E)for(const x of o[k]||[]){if(typeof x?.id!=='string')continue;if(x.foto){if(!String(x.foto).startsWith('data:image/'))continue;x.foto=await(await fetch(x.foto)).blob()}if(x.id==='nuvem')continue;delete x.fp;if(x.dono&&nv?.st.uid&&x.dono!==nv.st.uid&&k==='carta')continue;delete x.dono;await grava(k,x)}usaCasal();tudo();avisa('Cópia aberta.')}catch{avisa('Esse arquivo não é uma cópia do app.')}};
 // ---- geral
 function tema(){const t=document.body.dataset.t;document.querySelector('meta[name=theme-color]').content=t==='hoje'?getComputedStyle(document.body).getPropertyValue('--cor').trim():t==='memorias'?'#a9d3ee':'#ffc9d2'}
-function tudo(){desHoje();desMural();desCartas();desNos()}
+function tudo(){desHoje();desMural();desCartas();desNos();desLig();if($('dsoh').open)desSoh()}
 const abas=[...document.querySelectorAll('nav button')];
 function vai(t){queueMicrotask(tema);if(ajustando)$('ajnao').click();document.body.dataset.t=t;document.querySelectorAll('.tela').forEach(s=>s.hidden=s.id!==t);abas.forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
 abas.forEach(b=>b.onclick=()=>vai(b.dataset.t));
@@ -274,8 +311,9 @@ document.querySelectorAll('[data-fecha]').forEach(b=>b.onclick=()=>b.closest('di
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tudo()});
 window.abreLembranca=m=>verMem(m);window.novaLembranca=()=>abreMem();vai('hoje');tudo();
 (async()=>{let sem=false;try{db=await abrir();for(const s in E)E[s]=await op(s,'readonly',x=>x.getAll());navigator.storage?.persist?.().catch(()=>{})}catch{db=null;sem=true}
+ if(db&&window.nuvem){nv=window.nuvem(API);nv.sincroniza()}
  usaCasal();
- tudo();if(sem)avisa('Aqui o app não consegue guardar. Serve só pra olhar.');if(!casal())abreCasal();
+ tudo();if(sem)avisa('Aqui o app não consegue guardar. Serve só pra olhar.');if(!casal()){abreCasal();if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches)$('dinst').showModal()}
  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})();
 }
 </script>
