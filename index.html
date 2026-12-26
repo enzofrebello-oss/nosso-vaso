@@ -84,6 +84,7 @@ body{--cor:#521229}body[data-t=hoje] nav{background:var(--cor)}body[data-t=hoje]
 <rect x="134" y="488" width="124" height="16" rx="8" fill="#4a8bd1"/>
 <path d="M150 556C152 540 156 530 156 518" stroke="#9cc6ef" stroke-width="7" stroke-linecap="round" fill="none"/>
 </svg>
+<div id="sem3d" hidden style="text-align:center;padding:4px 20px"><button class="bt" id="de3d" style="color:var(--vinho);text-align:center">Abrir o vaso em 3D</button><p id="motivo" style="font-size:14px;padding-top:6px"></p></div>
 <div id="passa"><button id="ant" aria-label="Vaso anterior">‹</button><span id="qual"></span><button id="prox" aria-label="Próximo vaso">›</button></div>
 </div>
 </section>
@@ -153,7 +154,7 @@ textarea{min-height:110px;resize:vertical}
 <div class="linha"><button type="button" class="bt" data-fecha>Cancelar</button><button class="bt v">Guardar</button></div></form></dialog>
 <dialog id="ver"><div class="folha"><img id="vfoto" alt="" hidden><h2 id="vt"></h2><p id="vd" style="font-size:15px"></p><p id="vx" class="txt"></p>
 <div class="linha" id="vacoes"><button class="bt" id="apaga">Apagar</button><button class="bt" id="edita">Editar</button></div><button class="bt v" style="text-align:center" data-fecha>Fechar</button></div></dialog>
-<script src="nuvem.js"></script>
+<script src="nuvem.js?v=3"></script>
 <script>
 {
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -317,6 +318,13 @@ window.abreLembranca=m=>verMem(m);window.novaLembranca=()=>abreMem();vai('hoje')
  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})();
 }
 </script>
-<script type="module">import("./vaso3d.js").catch(()=>{})</script>
+<script>
+{ // cuida do vaso 3D: monta, remonta se o celular derrubar, e só desiste depois de várias tentativas
+const palco=document.getElementById('palco'),des=document.getElementById('vaso'),av=document.getElementById('sem3d');let n=0,vivo=false,t=0,desde=0;
+async function tenta(){clearTimeout(t);if(vivo||document.hidden)return;try{const m=await import('./vaso3d.js?v=3');if(vivo)return;palco.hidden=false;des.style.display='none';av.hidden=true;palco.replaceChildren();m.monta(n>0,()=>{vivo=false;if(Date.now()-desde>20000)n=0;proxima('o celular fechou o 3D')});vivo=true;desde=Date.now()}catch(e){palco.replaceChildren();proxima(e?.message||'erro')}}
+function proxima(motivo){n++;if(n<=5){t=setTimeout(tenta,[300,900,2000,4000,7000][n-1]);return}palco.hidden=true;des.style.display='';av.hidden=false;document.getElementById('motivo').textContent=String(motivo).slice(0,90)}
+document.getElementById('de3d').onclick=()=>{n=1;tenta()};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!vivo){n=Math.min(n,1);tenta()}});des.style.display='none';palco.hidden=false;tenta();
+}
+</script>
 </body>
 </html>

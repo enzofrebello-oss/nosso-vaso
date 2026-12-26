@@ -1,15 +1,17 @@
 // Vaso em 3D: cada lembrança é um lírio aberto, e os lugares livres são botões fechados.
 import * as T from './three.module.min.js';
-const palco=document.getElementById('palco'),calmo=matchMedia('(prefers-reduced-motion:reduce)');
+// O celular pode derrubar o WebGL quando o app fica em segundo plano. Aí o vaso inteiro é remontado, cada vez mais leve.
+export function monta(leve,caiu){
+const fim=new AbortController(),palco=document.getElementById('palco'),calmo=matchMedia('(prefers-reduced-motion:reduce)');
 const R=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
-R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+R.setPixelRatio(Math.min(devicePixelRatio||1,leve?1.5:2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1.02;
 const cena=new T.Scene(),cam=new T.PerspectiveCamera(28,1,.1,60),gira=new T.Group();cena.add(gira);
 // ---- luz de estúdio
 {const s=new T.Scene(),bx=(c,i,x,y,z,w,h)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,1,0);s.add(m)};
  s.background=new T.Color('#4a3a40');bx('#fff4e6',9,-6,6,5,4,5);bx('#ffffff',5,7,3,3,1.6,6);bx('#ffd3dc',3,0,2,-8,9,5);bx('#fff',4,0,9,0,6,6);bx('#6b3a44',1,0,-5,0,14,14);
  const p=new T.PMREMGenerator(R);cena.environment=p.fromScene(s,.03).texture;cena.environmentIntensity=.62;p.dispose()}
-const sol=new T.DirectionalLight('#fff1df',2.5);sol.position.set(-3.6,7.5,5);sol.target.position.set(0,1.8,0);sol.castShadow=true;sol.shadow.mapSize.set(1536,1536);
+const sol=new T.DirectionalLight('#fff1df',2.5);sol.position.set(-3.6,7.5,5);sol.target.position.set(0,1.8,0);sol.castShadow=true;sol.shadow.mapSize.set(leve?1024:1536,leve?1024:1536);
 Object.assign(sol.shadow.camera,{left:-3.2,right:3.2,top:3.6,bottom:-3.2,near:1,far:18});sol.shadow.bias=-.0006;sol.shadow.normalBias=.025;sol.shadow.radius=5;cena.add(sol,sol.target);
 const contra=new T.DirectionalLight('#ffb8c8',1.3);contra.position.set(3.5,4,-5);cena.add(contra);
 // ---- texturas pintadas na hora
@@ -60,7 +62,7 @@ const hastes=LUG.map(([x,y,z,a,b,c],n)=>{const g=new T.Group(),D=new T.Vector3(a
 let ang=-.12,vel=0,pega=null,visivel=false,rodando=false,ant=0;
 function poe({l,nova}){hastes.forEach((h,i)=>{const m=l[i]||null;h.m=m;h.vai=m?1:0;if(m&&m.id===nova&&!calmo.matches){h.v=0;h.ini=performance.now()+450}else h.v=h.vai;h.fl.userData.abre(h.v)});acorda()}
 function tam(){const w=palco.clientWidth,h=palco.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;const t=Math.tan(cam.fov*Math.PI/360),d=Math.max(2.3/t,2.24/(t*cam.aspect));cam.position.set(0,2.75,d);cam.lookAt(0,1.98,0);cam.updateProjectionMatrix();acorda()}
-function quadro(t){const dt=Math.min(.05,(t-ant)/1000||.016);ant=t;let mexe=!!pega;if(!pega&&Math.abs(vel)>.001){ang+=vel*dt;vel*=Math.pow(.06,dt);mexe=true}
+function quadro(t){if(morto)return;const dt=Math.min(.05,(t-ant)/1000||.016);ant=t;let mexe=!!pega;if(!pega&&Math.abs(vel)>.001){ang+=vel*dt;vel*=Math.pow(.06,dt);mexe=true}
  hastes.forEach((h,i)=>{if(h.v<h.vai){mexe=true;if(t>h.ini){h.v=Math.min(1,h.v+dt/1.9);const q=h.v;h.fl.userData.abre(q*q*(3-2*q))}}});
  const vento=!calmo.matches;gira.rotation.y=ang+(vento?Math.sin(t/2600)*.05:0);if(vento)hastes.forEach((h,i)=>{h.fl.rotation.z+=(Math.cos(t/1500+i*1.7)*.0004)});
  R.render(cena,cam);if(visivel&&!document.hidden&&(mexe||vento))requestAnimationFrame(quadro);else rodando=false}
@@ -71,6 +73,7 @@ c.onpointermove=e=>{if(!pega)return;const n=performance.now(),d=e.clientX-pega.u
 c.onpointercancel=()=>{pega=null};
 const raio=new T.Raycaster();raio.layers.set(1);
 c.onpointerup=e=>{const p=pega;pega=null;if(!p||p.d>9)return;if(performance.now()-p.t>90)vel=0;const b=c.getBoundingClientRect();raio.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const h=raio.intersectObjects(hastes.map(x=>x.alvo))[0];if(!h)return;const m=hastes[h.object.userData.n].m;m?window.abreLembranca(m):window.novaLembranca()};
-c.addEventListener('webglcontextlost',()=>{palco.hidden=true;document.getElementById('vaso').style.display=''});
-const ro=new ResizeObserver(tam);ro.observe(palco);const io=new IntersectionObserver(x=>{visivel=x[0].isIntersecting;acorda()});io.observe(palco);document.addEventListener('visibilitychange',acorda);
-palco.hidden=false;document.getElementById('vaso').style.display='none';window.vaso3d=poe;tam();if(window.vasoAgora)poe(window.vasoAgora);window.__v3={R,cena,cam,gira:a=>{ang=a;acorda()}};
+let morto=false;const larga=()=>{if(morto)return;morto=true;visivel=false;fim.abort();ro.disconnect();io.disconnect();window.vaso3d=null;c.remove();R.dispose()};c.addEventListener('webglcontextlost',()=>{if(!morto){larga();caiu()}});
+const ro=new ResizeObserver(tam);ro.observe(palco);const io=new IntersectionObserver(x=>{visivel=x[0].isIntersecting;acorda()});io.observe(palco);document.addEventListener('visibilitychange',acorda,{signal:fim.signal});
+window.vaso3d=poe;tam();if(window.vasoAgora)poe(window.vasoAgora);window.__v3={R,cena,cam,gira:a=>{ang=a;acorda()}};R.render(cena,cam);if(R.getContext().isContextLost()){larga();throw new Error('contexto perdido')}
+}
