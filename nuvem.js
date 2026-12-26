@@ -42,7 +42,7 @@ window.nuvem=api=>{
      const y=E[q.s].find(z=>z.id===q.k);if(!y||y.foto!==x.foto){tiraFoto(p);denovo=true;continue}x={...y,fp:p};await api.poe(q.s,x)}
     c={tipo:q.s,id:q.k,dados:limpa(x),foto:x.fp||null,apagado:false}}
    await pede('/rest/v1/itens?on_conflict=tipo,id',{method:'POST',headers:{...JS,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(c)});
-   for(const p of q.lixo||[])if(p!==c.foto)await tiraFoto(p);await api.solta(q)}
+   for(const p of q.lixo||[])if(p!==c.foto)await tiraFoto(p);await api.solta(q);if(q.s==='resp')denovo=true}
   catch(e){if([400,403,409,413,415,422].includes(e.c)){console.warn('nao subiu',q.id,e.message);await api.erro(q)}else throw e}}}
  async function fotos(){let n=0;for(const s of['meta','mem'])for(const r of[...E[s]])if(r.fp&&!r.foto&&!ruins.has(r.fp)){let b;try{b=await(await pede('/storage/v1/object/authenticated/fotos/'+r.fp)).blob()}catch(e){if([400,403,404].includes(e.c)){ruins.add(r.fp);continue}throw e}
    const a=E[s].find(x=>x.id===r.id);if(a&&a.fp===r.fp&&!a.foto){await api.poe(s,{...a,foto:b});if(++n%4===1)api.mudou()}}if(n)api.mudou()}

@@ -45,7 +45,17 @@ main{flex:1;overflow:hidden;position:relative}
 #grade button{position:absolute;right:4px;bottom:4px;background:rgba(20,8,14,.72);color:#fff;border-radius:12px;font-size:14px;padding:0 10px}#grade .hj::after{content:"Hoje";position:absolute;left:6px;top:6px;background:#fff6ee;color:#521229;font-size:13px;font-weight:600;border-radius:9px;padding:1px 8px}
 #dias{font-size:min(43vw,20vh,180px);line-height:.88;letter-spacing:-.02em}#dias.g{font-size:min(35vw,20vh,150px)}
 #falta{font-size:22px;padding:6px 2px 14px}
-#desce{background:none;color:inherit;align-self:center;font-size:15px;padding:0 16px}
+#desce{display:flex;justify-content:center;gap:8px}#desce button{background:none;color:inherit;font-size:15px;padding:0 16px}
+#dia{background:var(--cor);padding:calc(18px + env(safe-area-inset-top,0px)) 20px 22px;display:grid;gap:14px;color:var(--vinho)}#dia h2{color:#fff6ee}
+.cx{background:var(--papel);border-radius:26px;padding:18px;display:grid;gap:12px}.cx h3{margin:0;font-size:19px;color:#8b2c4b}
+#perg{font:400 27px/1.18 'DM Serif Display',Georgia,serif;text-wrap:balance}.cx small{font-size:15px;color:#7a3a50;line-height:1.35}
+.fala{border-radius:18px;padding:11px 14px;background:#ffdde2;overflow-wrap:anywhere;white-space:pre-wrap}.fala b{display:block;font-size:14px;font-weight:600;color:#8b2c4b}.fala.eu{background:#fff;border:2px solid #f3c8d1}
+#humores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#humores>*{background:#ffdde2;border-radius:20px;padding:12px 8px;display:grid;justify-items:center;gap:4px;text-align:center;align-content:start}
+#humores b{font-weight:600;font-size:15px}.cara{width:76px;height:76px;display:block}#escolhe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#escolhe button{background:#fff;border-radius:18px;padding:8px 2px;display:grid;justify-items:center;gap:2px;font-size:14px}#escolhe .cara{width:58px;height:58px}
+#saud{background:var(--marca);color:#fff;border-radius:22px;min-height:64px;font-weight:600;font-size:18px;transition:scale .15s}#saud:active{scale:.96}
+#chuva{position:fixed;inset:0;border:0;max-width:none;max-height:none;width:100%;height:100%;margin:0;background:radial-gradient(circle at 50% 45%,#8d2147,#3b0a1c);color:#fff6ee;border-radius:0;overflow:hidden}#chuva[open]{display:grid;place-items:center;text-align:center}
+#chuva h2{font-size:42px;padding:0 24px;text-wrap:balance}#chuva p{padding:10px 24px 26px;font-size:18px}#chuva .bt{color:var(--vinho);text-align:center;min-width:150px}#chuva div{position:relative}
+.pt{position:absolute;top:-60px;width:26px;height:42px;border-radius:60% 60% 60% 60%/85% 85% 35% 35%;background:linear-gradient(#fff,#f58ca3);animation:cai linear infinite}@keyframes cai{to{transform:translate(var(--dx),115vh) rotate(var(--rt))}}
 #cvaso{min-height:100%;display:flex;flex-direction:column;padding:calc(26px + env(safe-area-inset-top,0px)) 0 12px;color:#fff6ee;background:radial-gradient(ellipse 95% 48% at 50% 46%,color-mix(in srgb,var(--cor) 52%,#ffd9dc),transparent),var(--cor)}
 #palco{flex:1;min-height:400px;width:100%;position:relative;overflow:hidden}#passa,#passa button{color:inherit!important}
 #cvaso h2{padding:0 24px}
@@ -65,8 +75,13 @@ body{--cor:#521229}body[data-t=hoje] nav{background:var(--cor)}body[data-t=hoje]
 <div id="topos"><button id="ajusta" hidden>Ajustar</button><button id="trocal">Pôr fotos de vocês</button></div><p id="ajuda" hidden>Arrasta a foto. Usa dois dedos pra aproximar.</p>
 <p class="passa" style="font-size:20px;padding-left:2px" id="nomes"></p><h1 class="passa" id="dias"></h1><p class="passa" id="falta"></p>
 <div id="acoes"><button class="bt" id="pote">Pegar um bilhetinho</button><button class="bt v" id="nova">Nova lembrança</button></div>
-<button id="desce">Ver o vaso</button>
+<div id="desce"><button id="vaidia">Nosso dia</button><button id="vaivaso">Ver o vaso</button></div>
 <div class="linha" id="ajacoes" hidden><button class="bt" id="ajnao" style="background:var(--papel);color:var(--vinho);min-height:64px">Cancelar</button><button class="bt v" id="ajsim" style="background:#f7b9c7;color:var(--vinho)">Guardar assim</button></div><input type="range" id="zoom" min="1" max="4" step="0.01" aria-label="Zoom da foto" hidden></div>
+<div id="dia"><h2>Nosso dia</h2>
+<div class="cx" id="ligapr"><p>Isso aqui é a dois. Liga os dois celulares em Nós pra abrir.</p></div>
+<div class="cx" id="cxp"><h3>Pergunta do dia</h3><p id="perg"></p><form id="fresp" style="display:grid;gap:10px"><textarea id="resp" maxlength="1500" required aria-labelledby="perg" placeholder="Escreve aqui" style="min-height:84px"></textarea><button class="bt v" style="text-align:center">Responder</button></form><div id="falas" style="display:grid;gap:10px"></div><small id="pinfo"></small><button class="bt" id="antigas" style="background:var(--claro);text-align:center">Respostas antigas</button></div>
+<div class="cx" id="cxh"><h3>Como a gente tá hoje</h3><div id="humores"></div><div id="escolhe" hidden></div></div>
+<div class="cx" id="cxs"><h3>Saudade</h3><button id="saud">Mandar saudade</button><small id="sinfo"></small></div></div>
 <div id="cvaso"><h2>Nosso vaso</h2>
 <div id="palco" role="img" aria-label="Vaso de lírios em 3D. Cada flor é uma lembrança." hidden></div>
 <svg id="vaso" viewBox="0 172 390 482" role="group" aria-label="Vaso de lembranças">
@@ -139,6 +154,8 @@ textarea{min-height:110px;resize:vertical}
 <dialog id="dinst"><div class="folha"><h2>Primeiro, põe na tela de início</h2><p>Assim o app abre inteiro e guarda tudo no lugar certo.</p><ol style="margin:0;padding-left:22px;display:grid;gap:8px"><li>Toca em <b>Compartilhar</b> (o quadrado com a seta pra cima). Se não aparecer, toca nos três pontinhos.</li><li>Escolhe <b>Adicionar à Tela de Início</b>.</li><li>Abre pelo ícone do lírio.</li></ol><button type="button" class="bt" style="text-align:center;background:var(--claro)" id="aquimesmo">Continuar por aqui mesmo</button></div></dialog>
 <dialog id="dcod"><form class="folha" id="fcod"><h2>Entrar com código</h2><p style="font-size:16px">O código chega pelo teu amor. Cada um só vale uma vez.</p><label>Código<input id="cod" required minlength="10" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE-FGHIJ" style="font-size:24px;letter-spacing:.06em;text-align:center"></label><p id="coderro" role="alert" style="color:#a01840;font-weight:500" hidden></p><div class="linha"><button type="button" class="bt" data-fecha>Voltar</button><button class="bt v" id="codok">Entrar</button></div></form></dialog>
 <dialog id="dconv"><div class="folha"><h2 id="cvt"></h2><p id="cvx" style="font-size:16px"></p><p id="cvc" style="font:600 30px/1.2 Figtree,system-ui,sans-serif;letter-spacing:.06em;text-align:center;background:#fff;border-radius:16px;padding:18px 6px;user-select:all;-webkit-user-select:all"></p><div class="linha"><button type="button" class="bt" id="cvcopia">Copiar</button><button type="button" class="bt v" id="cvmanda">Mandar</button></div><button type="button" class="bt" style="text-align:center" data-fecha>Fechar</button></div></dialog>
+<dialog id="dant"><div class="folha"><h2>O que a gente respondeu</h2><div id="lant" style="display:grid;gap:22px"></div><button type="button" class="bt v" style="text-align:center" data-fecha>Fechar</button></div></dialog>
+<dialog id="chuva"><div><h2 id="cht"></h2><p id="chx"></p><button type="button" class="bt" id="tambem">Também tô</button><button type="button" style="display:block;margin:8px auto 0;background:none;color:inherit;padding:0 20px" data-fecha>Fechar</button></div></dialog>
 <dialog id="dsoh"><div class="folha"><h2>Meu cantinho</h2><p style="font-size:16px">Gostos, tamanhos, ideias de presente. Só aparece pra ti.</p><form id="fsoh" style="display:grid;gap:10px"><label>Tipo<select id="sohtipo"><option value="gosta">Coisa que o amor gosta</option><option value="presente">Ideia de presente</option></select></label><label>O que é<input id="sohtxt" maxlength="200" required autocomplete="off"></label><button class="bt v" style="text-align:center">Guardar</button></form><div class="lista" id="sohlista"></div><button type="button" class="bt" style="text-align:center;background:var(--claro)" data-fecha>Fechar</button></div></dialog>
 <dialog id="dcasal"><form class="folha" id="fcasal"><h2>Nosso vaso</h2><p style="font-size:16px">Só pra deixar com a cara de vocês. </p><button type="button" class="bt" id="temcod" style="text-align:center;background:var(--claro)">Já tenho um código</button>
 <div class="linha"><label><span id="rn1">Teu nome</span><input id="n1" maxlength="24" required autocomplete="off"></label><label><span id="rn2">Nome do amor</span><input id="n2" maxlength="24" required autocomplete="off"></label></div>
@@ -154,7 +171,7 @@ textarea{min-height:110px;resize:vertical}
 <div class="linha"><button type="button" class="bt" data-fecha>Cancelar</button><button class="bt v">Guardar</button></div></form></dialog>
 <dialog id="ver"><div class="folha"><img id="vfoto" alt="" hidden><h2 id="vt"></h2><p id="vd" style="font-size:15px"></p><p id="vx" class="txt"></p>
 <div class="linha" id="vacoes"><button class="bt" id="apaga">Apagar</button><button class="bt" id="edita">Editar</button></div><button class="bt v" style="text-align:center" data-fecha>Fechar</button></div></dialog>
-<script src="nuvem.js?v=3"></script>
+<script src="nuvem.js?v=4"></script><script src="perguntas.js?v=4"></script>
 <script>
 {
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -164,8 +181,8 @@ const hoje=()=>dia(iso(new Date())),dif=(a,b)=>Math.round((b-a)/864e5),br=s=>dia
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6),pl=(n,s)=>n+' '+s+(n===1?'':'s');
 let INICIO=iso(new Date()),DATAS=[];const CAB=7;
 // ---- guardar no aparelho
-let db=null,E={mem:[],carta:[],plano:[],meta:[],segredo:[]},nv=null;
-const abrir=()=>new Promise((ok,no)=>{const r=indexedDB.open('nosso-vaso',2);r.onupgradeneeded=()=>['mem','carta','plano','meta','segredo','fila'].forEach(s=>r.result.objectStoreNames.contains(s)||r.result.createObjectStore(s,{keyPath:'id'}));r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();ok(r.result)};r.onerror=()=>no(r.error);setTimeout(()=>no(new Error('tempo')),6000)});
+let db=null,E={mem:[],carta:[],plano:[],meta:[],segredo:[],sinal:[],resp:[]},nv=null;
+const abrir=()=>new Promise((ok,no)=>{const r=indexedDB.open('nosso-vaso',3);r.onupgradeneeded=()=>['mem','carta','plano','meta','segredo','sinal','resp','fila'].forEach(s=>r.result.objectStoreNames.contains(s)||r.result.createObjectStore(s,{keyPath:'id'}));r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();ok(r.result)};r.onerror=()=>no(r.error);setTimeout(()=>no(new Error('tempo')),6000)});
 const op=(s,m,f)=>new Promise((ok,no)=>{const t=db.transaction(s,m),r=f(t.objectStore(Array.isArray(s)?s[0]:s),t);t.oncomplete=()=>ok(r?.result);t.onerror=t.onabort=()=>no(t.error)});
 // o que vai pro outro celular: o pote do dia e a capa do dia são de cada aparelho
 const sobe=(s,i)=>s!=='meta'||i==='casal'||i.startsWith('capa-');
@@ -175,7 +192,7 @@ async function grava(s,o){const v=E[s].find(x=>x.id===o.id),lixo=v?.fp&&v.fp!==o
 async function tira(s,i){const v=E[s].find(x=>x.id===i);if(db)await op([s,'fila'],'readwrite',(x,t)=>{if(sobe(s,i))naFila(t,s,i,v?.fp);return x.delete(i)});E[s]=E[s].filter(x=>x.id!==i);if(sobe(s,i))nv?.logo()}
 // ligação com a nuvem: escreve sem pôr na fila
 const daFila=(q,f)=>op('fila','readwrite',x=>{const g=x.get(q.id);g.onsuccess=()=>{if(g.result?.n===q.n)f(x,g.result)};return g});
-const API={E,sobe,poe:async(s,o)=>{await op(s,'readwrite',x=>x.put(o));naMem(s,o)},some:async(s,i)=>{await op(s,'readwrite',x=>x.delete(i));E[s]=E[s].filter(x=>x.id!==i)},fila:()=>op('fila','readonly',x=>x.getAll()),solta:q=>daFila(q,x=>x.delete(q.id)),erro:q=>daFila(q,(x,v)=>x.put({...v,erro:true})),marca:(s,i)=>op([s,'fila'],'readwrite',(x,t)=>naFila(t,s,i)),mudou:()=>{usaCasal();tudo()},estado:()=>desLig()};
+const API={E,sobe,poe:async(s,o)=>{await op(s,'readwrite',x=>x.put(o));naMem(s,o)},some:async(s,i)=>{await op(s,'readwrite',x=>x.delete(i));E[s]=E[s].filter(x=>x.id!==i)},fila:()=>op('fila','readonly',x=>x.getAll()),solta:q=>daFila(q,x=>x.delete(q.id)),erro:q=>daFila(q,(x,v)=>x.put({...v,erro:true})),marca:(s,i)=>op([s,'fila'],'readwrite',(x,t)=>naFila(t,s,i)),mudou:()=>{usaCasal();tudo()},estado:s=>{desLig();const k=s.ligado+'/'+s.lugar;if(k!==lig0){lig0=k;desDia()}}};let lig0='';
 const ligado=()=>!!nv?.st.ligado,meu=c=>!c.dono||!nv?.st.uid||c.dono===nv.st.uid,nome=eu=>{const c=E.meta.find(x=>x.id==='casal');return(nv?.st.lugar===2)===eu?c?.n2||'teu amor':c?.n1||'teu amor'};
 let tav;function avisa(t){$('aviso').textContent=t;$('aviso').hidden=false;clearTimeout(tav);tav=setTimeout(()=>$('aviso').hidden=true,3500)}
 const falhou=()=>avisa('Não consegui guardar. Tenta de novo.');
@@ -236,7 +253,7 @@ async function capa(quero){const l=fotos(),t=iso(new Date()),m=E.meta.find(x=>x.
 $('trocal').onclick=()=>$('dfotos').showModal();
 $('troca').onchange=async e=>{const l=[...e.target.files];e.target.value='';let um,qt=0,ruim=0;for(const f of l){let b;try{b=await encolhe(f)}catch{ruim++;continue}const k='capa-'+id();try{await grava('meta',{id:k,foto:b});um??=k;qt++}catch{ruim++}}
  if(um){await desCapa(um);$('dfotos').close();if(qt===1){await $('cfoto').decode().catch(()=>{});modo(true)}}if(ruim)avisa(pl(ruim,'foto')+' não entrou. Tenta de novo.')};
-const proVaso=()=>$('cvaso').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('desce').onclick=proVaso;
+const proVaso=()=>$('cvaso').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('vaivaso').onclick=proVaso;$('vaidia').onclick=()=>$('dia').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 // ---- memórias
 function desMural(){const g=$('mural');g.replaceChildren();if(!E.mem.length)g.append(el('p','vazio','Ainda não tem nada colado aqui.'));
  porData().reverse().forEach(m=>{const b=el('button','pol');if(m.foto){const i=el('img');i.src=url(m);i.alt='';i.loading='lazy';b.append(i)}else b.append(el('span','sem',m.fp?'Foto chegando':'Falta a foto'));b.append(el('b','',m.titulo),el('small','',br(m.data)));b.onclick=()=>verMem(m);g.append(b)})}
@@ -289,6 +306,31 @@ function desSoh(){const g=$('sohlista');g.replaceChildren();const l=[...E.segred
  l.forEach(x=>{const d=el('div','item');d.style.background='#fff';const s=el('span');s.append(el('b','',x.texto),el('small','',x.cat==='presente'?'Ideia de presente':'Gosta'));const a=el('button','num','Tirar');a.style.background='none';a.onclick=async()=>{try{await tira('segredo',x.id);desSoh()}catch{falhou()}};d.append(s,a);g.append(d)})}
 $('abresoh').onclick=()=>{desSoh();$('dsoh').showModal();$('dsoh').scrollTop=0};
 $('fsoh').onsubmit=async e=>{e.preventDefault();const x=$('sohtxt').value.trim();if(!x)return;try{await grava('segredo',{id:id(),texto:x,cat:$('sohtipo').value});$('sohtxt').value='';desSoh()}catch{falhou()}};
+// ---- nosso dia: pergunta, humor e saudade
+const HUM={feliz:['Feliz','#ffd25e','M-13 5Q0 20 13 5'],amor:['Com amor','#f77b97','M-13 4Q0 20 13 4'],calmo:['Em paz','#9fd6b4','M-9 8Q0 14 9 8'],cansado:['Cansado','#b9b4e6','M-6 11H6'],triste:['Triste','#8fbde8','M-11 14Q0 3 11 14'],bravo:['Estressado','#f4925f','M-11 12L-5 8L0 12L5 8L11 12']};
+function cara(k){const s=sv('svg',{viewBox:'-50 -50 100 100',class:'cara','aria-hidden':'true'}),h=HUM[k];for(let i=0;i<6;i++)s.append(sv('ellipse',{cx:0,cy:-29,rx:14,ry:20,transform:`rotate(${i*60})`,fill:h?h[1]:'#efc3cc'}));s.append(sv('circle',{r:25,fill:h?'#fffaf2':'#f8dfe4'}));if(!h)return s;
+ const t={fill:'none',stroke:'#521229','stroke-width':3.4,'stroke-linecap':'round','stroke-linejoin':'round'};
+ for(const l of[-1,1]){const x=l*9;if(k==='amor')s.append(sv('path',{d:`M${x} -1C${x-9} -8 ${x-4} -13 ${x} -8C${x+4} -13 ${x+9} -8 ${x} -1Z`,fill:'#d92b56'}));else if(k==='calmo'||k==='cansado')s.append(sv('path',{...t,d:k==='calmo'?`M${x-4} -5Q${x} -1 ${x+4} -5`:`M${x-4} -4H${x+4}`}));else{s.append(sv('circle',{cx:x,cy:-4,r:3,fill:'#521229'}));if(k==='bravo')s.append(sv('path',{...t,d:`M${x-l*-5} -13L${x-l*4} -9`}))}}
+ s.append(sv('path',{...t,d:h[2]}));return s}
+const lug=eu=>eu?nv.st.lugar:3-nv.st.lugar,sinal=(p,eu,d)=>E.sinal.find(x=>x.id===`${p}-${d}-${lug(eu)}`),hora=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const pergunta=d=>PERGUNTAS[((Math.round(Date.UTC(...d.split('-').map((x,i)=>x-(i===1)))/864e5)*37)%PERGUNTAS.length)];
+const fala=(r,eu)=>{const d=el('div','fala'+(eu?' eu':''));d.append(el('b','',nome(eu)),document.createTextNode(r.texto));return d};
+function desDia(){const on=ligado()&&!!nv.st.lugar;$('ligapr').hidden=on;for(const k of['cxp','cxh','cxs'])$(k).hidden=!on;if(!on)return;const d=iso(new Date()),o=nome(false);
+ const a=E.resp.find(x=>x.id===`${d}-${lug(true)}`),b=E.resp.find(x=>x.id===`${d}-${lug(false)}`),ja=sinal('r',false,d);$('perg').textContent=a?.p||pergunta(d);$('fresp').hidden=!!a;$('fresp').dataset.d=d;
+ $('falas').replaceChildren(...(a?[fala(a,true)]:[]),...(a&&b?[fala(b,false)]:[]));$('pinfo').textContent=a&&b?'Amanhã tem outra.':a?ja?`A resposta de ${o} tá chegando.`:`Falta ${o}. A tua só aparece depois que ${o} responder.`:ja?`${o} já respondeu. Responde pra ver.`:`A resposta fica escondida até os dois responderem.`;
+ $('antigas').hidden=!pares().length;
+ const cx=eu=>{const h=sinal('h',eu,d),c=el(eu?'button':'div'),k=HUM[h?.k]?h.k:null;c.append(cara(k),el('b','',nome(eu)),el('small','',k?HUM[k][0]:eu?'Toca pra escolher':'Ainda não disse'));if(eu)c.onclick=()=>{$('escolhe').hidden=!$('escolhe').hidden};return c};$('humores').replaceChildren(cx(true),cx(false));
+ const m=sinal('s',true,d),v=sinal('s',false,d);$('sinfo').textContent=[m?`Tu mandou ${m.n} hoje.`:'',v?`${o} mandou ${v.n}, a última às ${hora(v.em)}.`:''].filter(Boolean).join(' ')||`${o} vê quando abrir o app.`;recebe()}
+const pares=()=>E.resp.filter(r=>r.id.endsWith('-'+lug(true))&&r.id.slice(0,10)<iso(new Date())).map(r=>[r,E.resp.find(x=>x.id===r.id.slice(0,10)+'-'+lug(false))]).filter(x=>x[1]).sort((a,b)=>a[0].id<b[0].id?1:-1);
+$('antigas').onclick=()=>{$('lant').replaceChildren(...pares().map(([a,b])=>{const d=el('div');d.style.cssText='display:grid;gap:8px';const q=el('p','',a.p);q.style.cssText="font:400 21px/1.2 'DM Serif Display',serif";d.append(el('small','',br(a.id.slice(0,10))),q,fala(a,true),fala(b,false));return d}));$('dant').showModal();$('dant').scrollTop=0};
+$('fresp').onsubmit=async e=>{e.preventDefault();const x=$('resp').value.trim(),d=$('fresp').dataset.d;if(!x)return;try{await grava('resp',{id:`${d}-${lug(true)}`,p:$('perg').textContent,texto:x});await grava('sinal',{id:`r-${d}-${lug(true)}`});$('resp').value='';desDia()}catch{falhou()}};
+for(const k in HUM){const b=el('button');b.type='button';b.append(cara(k),el('span','',HUM[k][0]));b.onclick=async()=>{try{await grava('sinal',{id:`h-${iso(new Date())}-${lug(true)}`,k});$('escolhe').hidden=true;desDia()}catch{falhou()}};$('escolhe').append(b)}
+$('saud').onclick=async()=>{const d=iso(new Date()),i=`s-${d}-${lug(true)}`;try{await grava('sinal',{id:i,n:(E.sinal.find(x=>x.id===i)?.n||0)+1,em:Date.now()});navigator.vibrate?.([40,60,90]);desDia();avisa(`Saudade mandada pra ${nome(false)}.`)}catch{falhou()}};
+$('tambem').onclick=()=>{$('chuva').close();$('saud').click()};
+// chegou saudade: mostra uma vez só, sem atropelar quem tá no meio de outra coisa
+function recebe(){if(document.hidden||ajustando||document.querySelector('dialog[open]')||/^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName||''))return;const v=E.sinal.filter(x=>x.id.startsWith('s-')&&x.id.endsWith('-'+lug(false))).sort((a,b)=>b.em-a.em)[0];if(!v)return;const m=E.meta.find(x=>x.id==='saudvista'),n=v.n-(m?.k===v.id?m.n:0);if(n<=0||dif(dia(v.id.slice(2,12)),hoje())>7)return;
+ grava('meta',{id:'saudvista',k:v.id,n:v.n}).catch(()=>{});$('cht').textContent=`${nome(false)} tá com saudade de ti`;const h=v.id.slice(2,12)===iso(new Date())?`às ${hora(v.em)}`:'em '+br(v.id.slice(2,12));$('chx').textContent=n>1?`${n} vezes, a última ${h}`:h[0].toUpperCase()+h.slice(1);
+ $('chuva').querySelectorAll('.pt').forEach(x=>x.remove());for(let i=0;i<22;i++){const p=el('i','pt');p.style.cssText=`left:${Math.random()*100}%;--dx:${Math.random()*120-60}px;--rt:${Math.random()*700-350}deg;animation-duration:${4+Math.random()*4}s;animation-delay:${-Math.random()*7}s;scale:${.6+Math.random()*.7}`;$('chuva').prepend(p)}$('chuva').showModal();navigator.vibrate?.([60,80,60,80,140])}
 // ---- nomes e datas do casal
 const casal=()=>E.meta.find(x=>x.id==='casal');
 function usaCasal(){const c=casal();if(!c)return;INICIO=c.c1;$('nomes').textContent=c.n1+' e '+c.n2;DATAS=[['Dia que a gente se conheceu',c.c2],['Primeiro beijo',c.c3],['Primeiro encontro',c.c4],['Aniversário de namoro',c.c1],['Aniversário de '+c.n1,c.c5],['Aniversário de '+c.n2,c.c6]].filter(x=>x[1])}
@@ -304,26 +346,26 @@ $('baixar').onclick=async()=>{try{const o={app:'nosso-vaso',v:1};for(const k in 
 $('subir').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=='nosso-vaso')throw 0;for(const k in E)for(const x of o[k]||[]){if(typeof x?.id!=='string')continue;if(x.foto){if(!String(x.foto).startsWith('data:image/'))continue;x.foto=await(await fetch(x.foto)).blob()}if(x.id==='nuvem')continue;delete x.fp;if(x.dono&&nv?.st.uid&&x.dono!==nv.st.uid&&k==='carta')continue;delete x.dono;await grava(k,x)}usaCasal();tudo();avisa('Cópia aberta.')}catch{avisa('Esse arquivo não é uma cópia do app.')}};
 // ---- geral
 function tema(){const t=document.body.dataset.t;document.querySelector('meta[name=theme-color]').content=t==='hoje'?getComputedStyle(document.body).getPropertyValue('--cor').trim():t==='memorias'?'#a9d3ee':'#ffc9d2'}
-function tudo(){desHoje();desMural();desCartas();desNos();desLig();if($('dsoh').open)desSoh()}
+function tudo(){desHoje();desMural();desCartas();desNos();desLig();desDia();if($('dsoh').open)desSoh()}
 const abas=[...document.querySelectorAll('nav button')];
 function vai(t){queueMicrotask(tema);if(ajustando)$('ajnao').click();document.body.dataset.t=t;document.querySelectorAll('.tela').forEach(s=>s.hidden=s.id!==t);abas.forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
 abas.forEach(b=>b.onclick=()=>vai(b.dataset.t));
 document.querySelectorAll('[data-fecha]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tudo()});
 window.abreLembranca=m=>verMem(m);window.novaLembranca=()=>abreMem();vai('hoje');tudo();
-(async()=>{let sem=false;try{db=await abrir();for(const s in E)E[s]=await op(s,'readonly',x=>x.getAll());navigator.storage?.persist?.().catch(()=>{})}catch{db=null;sem=true}
+(async()=>{let sem=false;try{db=await abrir();await Promise.all(Object.keys(E).map(async s=>E[s]=await op(s,'readonly',x=>x.getAll())));navigator.storage?.persist?.().catch(()=>{})}catch{db=null;sem=true}
  if(db&&window.nuvem){nv=window.nuvem(API);nv.sincroniza()}
  usaCasal();
- tudo();if(sem)avisa('Aqui o app não consegue guardar. Serve só pra olhar.');if(!casal()){abreCasal();if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches)$('dinst').showModal()}
+ tudo();dispatchEvent(new Event('dados'));if(sem)avisa('Aqui o app não consegue guardar. Serve só pra olhar.');if(!casal()){abreCasal();if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches)$('dinst').showModal()}
  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})();
 }
 </script>
 <script>
 { // cuida do vaso 3D: monta, remonta se o celular derrubar, e só desiste depois de várias tentativas
 const palco=document.getElementById('palco'),des=document.getElementById('vaso'),av=document.getElementById('sem3d');let n=0,vivo=false,t=0,desde=0;
-async function tenta(){clearTimeout(t);if(vivo||document.hidden)return;try{const m=await import('./vaso3d.js?v=3');if(vivo)return;palco.hidden=false;des.style.display='none';av.hidden=true;palco.replaceChildren();m.monta(n>0,()=>{vivo=false;if(Date.now()-desde>20000)n=0;proxima('o celular fechou o 3D')});vivo=true;desde=Date.now()}catch(e){palco.replaceChildren();proxima(e?.message||'erro')}}
+async function tenta(){clearTimeout(t);if(vivo||document.hidden)return;try{const m=await import('./vaso3d.js?v=4');if(vivo)return;palco.hidden=false;des.style.display='none';av.hidden=true;palco.replaceChildren();m.monta(n>0,()=>{vivo=false;if(Date.now()-desde>20000)n=0;proxima('o celular fechou o 3D')});vivo=true;desde=Date.now()}catch(e){palco.replaceChildren();proxima(e?.message||'erro')}}
 function proxima(motivo){n++;if(n<=5){t=setTimeout(tenta,[300,900,2000,4000,7000][n-1]);return}palco.hidden=true;des.style.display='';av.hidden=false;document.getElementById('motivo').textContent=String(motivo).slice(0,90)}
-document.getElementById('de3d').onclick=()=>{n=1;tenta()};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!vivo){n=Math.min(n,1);tenta()}});des.style.display='none';palco.hidden=false;tenta();
+document.getElementById('de3d').onclick=()=>{n=1;tenta()};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!vivo){n=Math.min(n,1);tenta()}});des.style.display='none';palco.hidden=false;let foi=false;const vai=()=>{if(!foi){foi=true;setTimeout(tenta,60)}};addEventListener('dados',vai);setTimeout(vai,3000);
 }
 </script>
 </body>
