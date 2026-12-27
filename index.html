@@ -69,7 +69,7 @@ main{flex:1;overflow:hidden;position:relative}
 #acoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 0 4px}
 #acoes .bt{min-height:64px;line-height:1.2;color:var(--vinho)}#acoes .bt.v{background:var(--marca);color:#fff}
 </style>
-<link rel="stylesheet" href="estilo.css?v=12">
+<link rel="stylesheet" href="estilo.css?v=13">
 <main>
 <section class="tela" id="hoje">
 <div id="capa">
@@ -83,7 +83,7 @@ main{flex:1;overflow:hidden;position:relative}
 <div class="linha" id="ajacoes" hidden><button class="bt" id="ajnao" style="background:var(--papel);color:var(--vinho);min-height:64px">Cancelar</button><button class="bt v" id="ajsim" style="background:#f7b9c7;color:var(--vinho)">Guardar assim</button></div><input type="range" id="zoom" min="1" max="4" step="0.01" aria-label="Zoom da foto" hidden></div>
 <div id="dia"><h2>Nosso dia</h2>
 <div class="cx" id="ligapr"><p>Isso aqui é a dois. Liga os dois celulares em Nós pra abrir.</p></div>
-<div class="cx" id="cxp"><h3>Pergunta do dia <span class="tag" id="ptipo"></span></h3><p id="perg"></p><div id="quem"></div><button id="abreresp"></button><small id="pinfo"></small><button class="bt" id="antigas" style="background:var(--claro);text-align:center">Perguntas que já passaram</button></div>
+<div class="cx" id="cxa" hidden><h3>Quer saber na hora?</h3><p id="cxat"></p><button class="bt v" id="cxav" style="text-align:center">Ligar os avisos</button><button id="cxan" style="background:none;color:#7a3a50">Agora não</button></div><div class="cx" id="cxp"><h3>Pergunta do dia <span class="tag" id="ptipo"></span></h3><p id="perg"></p><div id="quem"></div><button id="abreresp"></button><small id="pinfo"></small><button class="bt" id="antigas" style="background:var(--claro);text-align:center">Perguntas que já passaram</button></div>
 <div class="cx" id="cxh"><h3>Como a gente tá hoje</h3><div id="humores"></div></div>
 <div class="cx" id="cxs"><h3>Saudade</h3><button id="saud">Mandar saudade</button><small id="sinfo"></small></div></div>
 <div id="cvaso"><h2>Nosso vaso</h2>
@@ -141,8 +141,8 @@ textarea{min-height:110px;resize:vertical}
 [hidden]{display:none!important}
 </style>
 <nav aria-label="Principal"><button data-t="hoje">Hoje</button><button data-t="memorias">Memórias</button><button data-t="cartinhas">Cartinhas</button><button data-t="nos">Nós</button></nav>
-<div id="aviso" role="status" hidden></div>
-<dialog id="daj"><div class="folha" style="gap:0"><h2>Ajustes</h2><h3>Só meu</h3><div class="lista"><button class="item" id="abresoh"><span><b>Meu cantinho</b><small>O que eu quero lembrar. Não aparece no outro celular</small></span></button></div><h3>Os dois celulares</h3><div class="lista"><div class="item" id="lig"><span><b id="ligt"></b><small id="ligs"></small></span></div><button class="item" id="ligar"><b>Já tenho um código</b></button><button class="item" id="conv"><span><b id="convt"></b><small>Um código que só vale uma vez</small></span></button><button class="item" id="conveu"><span><b>Código pra mim</b><small>Se eu trocar de celular</small></span></button></div><h3>Cor do fundo</h3><p style="font-size:15px;margin:-6px 0 12px">Muda nos dois celulares.</p><div id="tons"></div><h3>Nosso app</h3><div class="lista"><button class="item" id="edcasal"><b>Mudar nomes e datas</b></button><button class="item" id="baixar"><span><b>Baixar uma cópia</b><small>Tudo num arquivo só, com o teu cantinho junto</small></span></button><label class="item" style="cursor:pointer;position:relative"><span><b>Abrir uma cópia</b><small>Junta com o que já tem aqui</small></span><input type="file" id="subir" accept=".json,application/json" style="position:absolute;inset:0;opacity:0"></label></div><button type="button" class="bt v" style="text-align:center;margin-top:20px" data-fecha>Fechar</button><small class="ver"></small></div></dialog>
+<div id="aviso" role="status" popover="manual" hidden></div>
+<dialog id="daj"><div class="folha" style="gap:0"><h2>Ajustes</h2><h3>Só meu</h3><div class="lista"><button class="item" id="abresoh"><span><b>Meu cantinho</b><small>O que eu quero lembrar. Não aparece no outro celular</small></span></button></div><h3>Os dois celulares</h3><div class="lista"><div class="item" id="lig"><span><b id="ligt"></b><small id="ligs"></small></span></div><button class="item" id="ligar"><b>Já tenho um código</b></button><button class="item" id="conv"><span><b id="convt"></b><small>Um código que só vale uma vez</small></span></button><button class="item" id="conveu"><span><b>Código pra mim</b><small>Se eu trocar de celular</small></span></button></div><h3>Avisos</h3><div class="lista"><button class="item" id="avb"><span><b id="avt"></b><small id="avs"></small></span></button><button class="item" id="avteste" hidden><span><b>Mandar um teste pra mim</b><small>Chega neste celular em uns segundos</small></span></button></div><h3>Cor do fundo</h3><p style="font-size:15px;margin:-6px 0 12px">Muda nos dois celulares.</p><div id="tons"></div><h3>Nosso app</h3><div class="lista"><button class="item" id="edcasal"><b>Mudar nomes e datas</b></button><button class="item" id="baixar"><span><b>Baixar uma cópia</b><small>Tudo num arquivo só, com o teu cantinho junto</small></span></button><label class="item" style="cursor:pointer;position:relative"><span><b>Abrir uma cópia</b><small>Junta com o que já tem aqui</small></span><input type="file" id="subir" accept=".json,application/json" style="position:absolute;inset:0;opacity:0"></label></div><button type="button" class="bt v" style="text-align:center;margin-top:20px" data-fecha>Fechar</button><small class="ver"></small></div></dialog>
 <dialog id="dcola"><div class="folha"><h2>O que tu quer colar?</h2><button type="button" class="gr" id="colafoto"><b>Uma lembrança com foto</b><small>Vira uma polaroid aqui e uma flor no vaso</small></button><button type="button" class="gr" id="colarec"><b>Um recado</b><small>Um papelzinho escrito à mão</small></button><h3 style="margin:8px 0 0">Adesivos</h3><div id="opad"></div><h3 style="margin:8px 0 0">Fitas</h3><div id="opfi"></div><button type="button" class="bt" style="text-align:center;background:var(--claro)" data-fecha>Fechar</button></div></dialog>
 <dialog id="drec" class="cheio"><form id="frec" class="papel"><p class="q">Teu recado</p><textarea id="rectxt" class="pauta" maxlength="160" required aria-label="Recado"></textarea><div id="cores" role="group" aria-label="Cor do papel"></div><button class="v2">Colar no mural</button><button type="button" class="n" data-fecha>Cancelar</button></form></dialog>
 <dialog id="dmem"><form class="folha" id="fmem"><h2 id="tmem"></h2>
@@ -175,7 +175,7 @@ textarea{min-height:110px;resize:vertical}
 <dialog id="denv" class="cheio"><div class="fala2" id="envf"><div class="env" id="envg"></div><p id="envd" style="font-size:18px"></p><button type="button" class="t" id="envab">Abrir</button><button type="button" class="n" data-fecha>Ainda não</button></div><div class="papel" id="envl" hidden><p class="q" id="envt"></p><p class="pauta" id="envx"></p><small id="envs2" style="font-size:15px;color:#7a3a50"></small><button type="button" class="v2" data-fecha>Guardar</button></div></dialog>
 <dialog id="ver"><div class="folha"><img id="vfoto" alt="" hidden><h2 id="vt"></h2><p id="vd" style="font-size:15px"></p><p id="vx" class="txt"></p>
 <div class="linha" id="vacoes"><button class="bt" id="apaga">Apagar</button><button class="bt" id="edita">Editar</button></div><button class="bt v" style="text-align:center" data-fecha>Fechar</button></div></dialog>
-<script src="nuvem.js?v=9"></script><script src="perguntas.js?v=9"></script>
+<script src="movimento.js?v=13"></script><script src="avisos.js?v=13"></script><script src="nuvem.js?v=13"></script><script src="perguntas.js?v=9"></script>
 <script>
 {
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -196,9 +196,9 @@ async function grava(s,o){const v=E[s].find(x=>x.id===o.id),lixo=v?.fp&&v.fp!==o
 async function tira(s,i){const v=E[s].find(x=>x.id===i);if(db)await op([s,'fila'],'readwrite',(x,t)=>{if(sobe(s,i))naFila(t,s,i,v?.fp);return x.delete(i)});E[s]=E[s].filter(x=>x.id!==i);if(sobe(s,i))nv?.logo()}
 // ligação com a nuvem: escreve sem pôr na fila
 const daFila=(q,f)=>op('fila','readwrite',x=>{const g=x.get(q.id);g.onsuccess=()=>{if(g.result?.n===q.n)f(x,g.result)};return g});
-const API={E,sobe,poe:async(s,o)=>{await op(s,'readwrite',x=>x.put(o));naMem(s,o)},some:async(s,i)=>{await op(s,'readwrite',x=>x.delete(i));E[s]=E[s].filter(x=>x.id!==i)},fila:()=>op('fila','readonly',x=>x.getAll()),solta:q=>daFila(q,x=>x.delete(q.id)),erro:q=>daFila(q,(x,v)=>x.put({...v,erro:true})),marca:(s,i)=>op([s,'fila'],'readwrite',(x,t)=>naFila(t,s,i)),mudou:()=>{usaCasal();tudo()},estado:s=>{desLig();const k=s.ligado+'/'+s.lugar;if(k!==lig0){lig0=k;desDia()}}};let lig0='';
+const API={E,sobe,poe:async(s,o)=>{await op(s,'readwrite',x=>x.put(o));naMem(s,o)},some:async(s,i)=>{await op(s,'readwrite',x=>x.delete(i));E[s]=E[s].filter(x=>x.id!==i)},fila:()=>op('fila','readonly',x=>x.getAll()),solta:q=>daFila(q,x=>x.delete(q.id)),erro:q=>daFila(q,(x,v)=>x.put({...v,erro:true})),marca:(s,i)=>op([s,'fila'],'readwrite',(x,t)=>naFila(t,s,i)),mudou:()=>{usaCasal();tudo()},estado:s=>{desLig();const k=s.ligado+'/'+s.lugar;if(k!==lig0){lig0=k;desDia();desAv();av?.confere()}}};let lig0='';
 const ligado=()=>!!nv?.st.ligado,meu=c=>!c.dono||!nv?.st.uid||c.dono===nv.st.uid,nome=eu=>{const c=E.meta.find(x=>x.id==='casal');return(nv?.st.lugar===2)===eu?c?.n2||'teu amor':c?.n1||'teu amor'};
-let tav;function avisa(t){$('aviso').textContent=t;$('aviso').hidden=false;clearTimeout(tav);tav=setTimeout(()=>$('aviso').hidden=true,3500)}
+let tav;function avisa(t){const a=$('aviso');a.textContent=t;a.hidden=false;try{if(a.showPopover){if(a.matches(':popover-open'))a.hidePopover();a.showPopover()}}catch{}if(!calmo())a.animate([{opacity:0,translate:'0 -24px'},{opacity:1,translate:'0 0'}],{duration:240,easing:'cubic-bezier(.2,1.3,.4,1)'});clearTimeout(tav);tav=setTimeout(()=>{try{a.hidePopover?.()}catch{}a.hidden=true},3500)}window.avisaApp=avisa;
 const falhou=()=>avisa('Não consegui guardar. Tenta de novo.');
 // ---- fotos
 const urls=new Map(),url=m=>{if(!urls.has(m.foto))urls.set(m.foto,URL.createObjectURL(m.foto));return urls.get(m.foto)};
@@ -209,7 +209,7 @@ let vaso=null,nova=null;
 const porData=()=>[...E.mem].sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:a.id<b.id?-1:1);
 const NS='http://www.w3.org/2000/svg',sv=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
 function desHoje(){
- const h=hoje(),i=dia(INICIO);const dd=dif(i,h);$('dias').textContent=dd;$('dias').className=dd>999?'g':'';
+ const h=hoje(),i=dia(INICIO);const dd=dif(i,h);contaDias($('dias'),dd);$('dias').className=dd>999?'g':'';
  let n=h.getFullYear()-i.getFullYear(),p=new Date(i.getFullYear()+n,i.getMonth(),i.getDate());if(p<h){n++;p=new Date(i.getFullYear()+n,i.getMonth(),i.getDate())}
  const f=dif(h,p);$('falta').textContent='dias juntos, '+(f?`${f} pra ${pl(n,'ano')}`:n?`hoje faz ${pl(n,'ano')}!`:'começou hoje!');desCapa();
  const l=porData(),tot=Math.max(1,Math.ceil(l.length/CAB));if(vaso==null||vaso>=tot)vaso=tot-1;
@@ -401,6 +401,16 @@ $('cvmanda').onclick=async()=>{const text=`Nosso app: ${location.origin+location
 // ---- cor do fundo
 for(const k in TONS){const b=el('button'),i=el('i');b.type='button';b.dataset.k=k;i.style.background=TONS[k][1]||'conic-gradient(#ffb3c9,#dcc6fa,#b3dcfa,#b8ebd3,#ffeaa0,#ffb3c9)';b.append(i,el('span','',TONS[k][0]));b.onclick=async()=>{const c=casal();if(!c)return;try{await grava('meta',{...c,tom:k});desTom();desCapa()}catch{falhou()}};$('tons').append(b)}
 const desTom=()=>{for(const b of $('tons').children)b.setAttribute('aria-pressed',b.dataset.k===tomDe())};
+// ---- avisos no celular
+let av=null;function desAv(){const s=av?av.st():'sem',on=ligado()&&!nv.st.fora,ios=/iPhone|iPad/.test(navigator.userAgent);$('avt').textContent=s==='ligado'?'Avisos ligados':'Ligar os avisos';
+ $('avs').textContent=!on?'Primeiro liga os dois celulares':s==='sem'?ios?'Abre pelo ícone da tela de início pra poder ligar':'Este navegador não deixa':s==='negado'?'Tá bloqueado. Libera nos ajustes do celular, em Notificações':s==='ligado'?`Tu sabe na hora quando ${nome(false)} mandar algo. Toca pra desligar`:`Pra saber na hora quando ${nome(false)} mandar algo`;
+ $('avteste').hidden=!on||s!=='ligado';let nao=null;try{nao=localStorage.getItem('nosso-vaso-avisos')}catch{}$('cxa').hidden=!on||s!=='desligado'||nao==='nao';$('cxat').textContent=`O celular avisa quando ${nome(false)} mandar saudade, bilhete ou resposta.`}
+async function ligaAv(b){b.disabled=true;try{await av.liga();avisa('Pronto, avisos ligados.')}catch(e){avisa(e.message==='negado'?'Sem a permissão não dá. Libera em Notificações, nos ajustes do celular.':'Não consegui ligar agora. Confere a internet e tenta de novo.')}b.disabled=false;desAv()}
+$('cxav').onclick=()=>ligaAv($('cxav'));$('cxan').onclick=()=>{try{localStorage.setItem('nosso-vaso-avisos','nao')}catch{}desAv();avisa('Tranquilo. Dá pra ligar depois em Ajustes.')};
+$('avb').onclick=async()=>{const s=av?.st();if(!ligado()||nv.st.fora||!s||s==='sem'||s==='negado')return avisa($('avs').textContent+'.');if(s==='ligado'){await av.desliga().catch(()=>{});desAv();avisa('Avisos desligados neste celular.')}else ligaAv($('avb'))};
+$('avteste').onclick=async()=>{try{const r=await nv.avisar('teste');avisa(r.enviados?'Mandei. Já já chega.':'Não chegou a sair. Desliga e liga os avisos de novo.')}catch{avisa('Não consegui mandar. Confere a internet.')}};
+const abreEm=a=>{if(!a)return;if(a==='dia'){vai('hoje');setTimeout(()=>$('dia').scrollIntoView(),60)}else if(['hoje','memorias','cartinhas','nos'].includes(a))vai(a);nv?.sincroniza()};
+navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.aba)abreEm(e.data.aba);else if(e.data?.novo)nv?.sincroniza()});
 // ---- só meu
 function desSoh(){const g=$('sohlista');g.replaceChildren();const l=[...E.segredo].sort((a,b)=>a.cat<b.cat?-1:a.cat>b.cat?1:a.id<b.id?-1:1);if(!l.length)g.append(el('p','vazio','Nada aqui ainda.'));
  l.forEach(x=>{const d=el('div','item');d.style.background='#fff';const s=el('span');s.append(el('b','',x.texto),el('small','',x.cat==='presente'?'Ideia de presente':'Gosta'));const a=el('button','num','Tirar');a.style.background='none';a.onclick=async()=>{try{await tira('segredo',x.id);desSoh()}catch{falhou()}};d.append(s,a);g.append(d)})}
@@ -447,7 +457,7 @@ $('tambem').onclick=()=>{$('chuva').close();$('saud').click()};
 function recebe(){if(document.hidden||ajustando||document.querySelector('dialog[open]')||/^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName||''))return;const vis=E.meta.find(x=>x.id==='respvista')?.l||[],novo=E.resp.filter(r=>r.id.endsWith('-'+lug(false))).map(r=>r.id.slice(0,10)).filter(d=>!vis.includes(d)&&dif(dia(d),hoje())<4&&E.resp.some(x=>x.id===`${d}-${lug(true)}`)).sort().pop();if(novo)return mostraPar(novo,true);const v=E.sinal.filter(x=>x.id.startsWith('s-')&&x.id.endsWith('-'+lug(false))).sort((a,b)=>b.em-a.em)[0];if(!v)return;const m=E.meta.find(x=>x.id==='saudvista'),n=v.n-(m?.k===v.id?m.n:0);if(n<=0||dif(dia(v.id.slice(2,12)),hoje())>7)return;
  grava('meta',{id:'saudvista',k:v.id,n:v.n}).catch(()=>{});$('cht').textContent=`${nome(false)} tá com saudade de ti`;const h=v.id.slice(2,12)===iso(new Date())?`às ${hora(v.em)}`:'em '+br(v.id.slice(2,12));$('chx').textContent=n>1?`${n} vezes, a última ${h}`:h[0].toUpperCase()+h.slice(1);
  $('chuva').querySelectorAll('.pt').forEach(x=>x.remove());for(let i=0;i<22;i++){const p=el('i','pt');p.style.cssText=`left:${Math.random()*100}%;--dx:${Math.random()*120-60}px;--rt:${Math.random()*700-350}deg;animation-duration:${4+Math.random()*4}s;animation-delay:${-Math.random()*7}s;scale:${.6+Math.random()*.7}`;$('chuva').prepend(p)}$('chuva').showModal();navigator.vibrate?.([60,80,60,80,140])}
-document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>document.querySelectorAll('.seg button').forEach(x=>{const s=x===b;x.setAttribute('aria-pressed',s);$(x.dataset.s).hidden=!s}));$('abreaj').onclick=()=>{desLig();desTom();$('daj').showModal();$('daj').scrollTop=0};
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>document.querySelectorAll('.seg button').forEach(x=>{const s=x===b;x.setAttribute('aria-pressed',s);$(x.dataset.s).hidden=!s;x.parentNode.style.setProperty('--k',b===b.parentNode.firstElementChild?0:1);if(s)entraBloco($(x.dataset.s))}));$('abreaj').onclick=()=>{desAv();desLig();desTom();$('daj').showModal();$('daj').scrollTop=0};
 // ---- nomes e datas do casal
 const casal=()=>E.meta.find(x=>x.id==='casal');
 function usaCasal(){const c=casal();if(!c)return;INICIO=c.c1;$('nomes').textContent=c.n1+' e '+c.n2;DATAS=[['Dia que a gente se conheceu',c.c2],['Primeiro beijo',c.c3],['Primeiro encontro',c.c4],['Aniversário de namoro',c.c1],['Aniversário de '+c.n1,c.c5],['Aniversário de '+c.n2,c.c6]].filter(x=>x[1])}
@@ -461,7 +471,7 @@ document.addEventListener('invalid',e=>{e.preventDefault();const i=e.target,f=i.
 const limpaErro=e=>{e.target.closest?.('.falta')?.classList.remove('falta');e.target.form?.querySelector('.erro')?.remove()};document.addEventListener('input',limpaErro);document.addEventListener('change',limpaErro);
 // iPhone com o app na tela de início: quando o teclado fecha, a tela pode ficar curta e deslocada, e o toque cai no lugar errado.
 // Esconder e mostrar o corpo por um instante faz o iPhone medir de novo.
-const VERSAO='12',iosApp=/iPhone|iPad/.test(navigator.userAgent)&&(navigator.standalone||matchMedia('(display-mode: standalone)').matches);let maior=innerHeight,ladoA=innerWidth;
+const VERSAO='13',iosApp=/iPhone|iPad/.test(navigator.userAgent)&&(navigator.standalone||matchMedia('(display-mode: standalone)').matches);let maior=innerHeight,ladoA=innerWidth;
 const escrevendo=()=>/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''),mostraVer=()=>document.querySelectorAll('.ver').forEach(x=>x.textContent=`Versão ${VERSAO}, tela ${innerHeight} de ${screen.height}`);
 function curaTela(){if(escrevendo())return;const v=window.visualViewport;if(innerWidth!==ladoA){ladoA=innerWidth;maior=innerHeight}maior=Math.max(maior,innerHeight);
  if(iosApp&&(innerHeight<maior-4||v&&(v.offsetTop>1||v.height<maior-4&&v.scale===1))){const s=[...document.querySelectorAll('.tela,dialog[open]')].map(x=>[x,x.scrollTop]);document.body.style.display='none';void document.documentElement.offsetHeight;document.body.style.display='';void document.body.offsetHeight;for(const[x,y]of s)x.scrollTop=y}
@@ -478,18 +488,18 @@ $('baixar').onclick=async()=>{try{const o={app:'nosso-vaso',v:1};for(const k in 
 $('subir').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=='nosso-vaso')throw 0;for(const k in E)for(const x of o[k]||[]){if(typeof x?.id!=='string')continue;if(x.foto){if(!String(x.foto).startsWith('data:image/'))continue;x.foto=await(await fetch(x.foto)).blob()}if(x.id==='nuvem')continue;delete x.fp;if(x.dono&&nv?.st.uid&&x.dono!==nv.st.uid&&k==='carta')continue;delete x.dono;await grava(k,x)}usaCasal();tudo();avisa('Cópia aberta.')}catch{avisa('Esse arquivo não é uma cópia do app.')}};
 // ---- geral
 function tema(){const t=document.body.dataset.t;document.querySelector('meta[name=theme-color]').content=t==='hoje'?corAgora:t==='memorias'?'#b9dbf0':t==='cartinhas'?'#f6c3cd':'#ffc9d2'}
-function tudo(){desHoje();desMural();desCartas();desNos();desLig();desDia();if($('dsoh').open)desSoh()}
+function tudo(){desHoje();desMural();desCartas();desNos();desLig();desDia();desAv();if($('dsoh').open)desSoh()}
 const abas=[...document.querySelectorAll('nav button')];
-function vai(t){if(t!=='memorias')sel=null;setTimeout(()=>{marca();mede()});queueMicrotask(tema);if(ajustando)$('ajnao').click();document.body.dataset.t=t;document.querySelectorAll('.tela').forEach(s=>s.hidden=s.id!==t);abas.forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
+function vai(t){if(t!=='memorias')sel=null;setTimeout(()=>{marca();mede()});queueMicrotask(tema);if(ajustando)$('ajnao').click();document.body.dataset.t=t;document.querySelectorAll('.tela').forEach(s=>s.hidden=s.id!==t);abas.forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));transita(t,abas.findIndex(b=>b.dataset.t===t))}
 abas.forEach(b=>b.onclick=()=>vai(b.dataset.t));
 $('dhum').onclick=e=>{if(e.target===$('dhum')){const b=$('dhum').getBoundingClientRect();if(e.clientY<b.top||e.clientY>b.bottom||e.clientX<b.left||e.clientX>b.right)$('dhum').close()}};
 document.querySelectorAll('[data-fecha]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tudo()});
 window.abreLembranca=m=>verMem(m);window.novaLembranca=()=>abreMem();vai('hoje');tudo();
 (async()=>{let sem=false;try{db=await abrir();await Promise.all(Object.keys(E).map(async s=>E[s]=await op(s,'readonly',x=>x.getAll())));navigator.storage?.persist?.().catch(()=>{})}catch{db=null;sem=true}
- if(db&&window.nuvem){nv=window.nuvem(API);nv.sincroniza()}
+ if(db&&window.nuvem){nv=window.nuvem(API);av=window.avisos(nv,desAv);lig0='';nv.sincroniza()}
  usaCasal();
- tudo();dispatchEvent(new Event('dados'));if(sem)avisa('Aqui o app não consegue guardar. Serve só pra olhar.');if(!casal()){abreCasal();if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches)$('dinst').showModal()}
+ tudo();dispatchEvent(new Event('dados'));av?.confere();if(location.hash.length>1){const h=location.hash.slice(1);history.replaceState(null,'',location.pathname);abreEm(h)}if(sem)avisa('Aqui o app não consegue guardar. Serve só pra olhar.');if(!casal()){abreCasal();if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches)$('dinst').showModal()}
  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})();
 }
 </script>

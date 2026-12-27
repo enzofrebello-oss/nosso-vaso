@@ -42,20 +42,22 @@ window.nuvem=api=>{
      const y=E[q.s].find(z=>z.id===q.k);if(!y||y.foto!==x.foto){tiraFoto(p);denovo=true;continue}x={...y,fp:p};await api.poe(q.s,x)}
     c={tipo:q.s,id:q.k,dados:limpa(x),foto:x.fp||null,apagado:false}}
    await pede('/rest/v1/itens?on_conflict=tipo,id',{method:'POST',headers:{...JS,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(c)});
-   for(const p of q.lixo||[])if(p!==c.foto)await tiraFoto(p);await api.solta(q);if(q.s==='resp')denovo=true}
+   for(const p of q.lixo||[])if(p!==c.foto)await tiraFoto(p);await api.solta(q);if(q.s==='resp')denovo=true;if(!c.apagado&&(['carta','mem','plano'].includes(q.s)||q.s==='sinal'))aAvisar.push([q.s,q.k])}
   catch(e){if([400,403,409,413,415,422].includes(e.c)){console.warn('nao subiu',q.id,e.message);await api.erro(q)}else throw e}}}
  async function fotos(){let n=0;for(const s of['meta','mem'])for(const r of[...E[s]])if(r.fp&&!r.foto&&!ruins.has(r.fp)){let b;try{b=await(await pede('/storage/v1/object/authenticated/fotos/'+r.fp)).blob()}catch(e){if([400,403,404].includes(e.c)){ruins.add(r.fp);continue}throw e}
    const a=E[s].find(x=>x.id===r.id);if(a&&a.fp===r.fp&&!a.foto){await api.poe(s,{...a,foto:b});if(++n%4===1)api.mudou()}}if(n)api.mudou()}
+ const aAvisar=[],avisar=async(tipo,id)=>(await pede('/functions/v1/avisar',{method:'POST',headers:JS,body:JSON.stringify({tipo,id})})).json(),rpc=(n,b)=>pede('/rest/v1/rpc/'+n,{method:'POST',headers:JS,body:JSON.stringify(b)});
+ async function mandaAvisos(){for(const[t,i]of aAvisar.splice(0).slice(-6))await avisar(t,i).catch(()=>{})}
  async function conta(){const f=await api.fila();st.erros=f.filter(q=>q.erro).length;st.pend=f.length-st.erros}
  function sincroniza(){if(!le()||le().fora)return Promise.resolve();if(rodando){denovo=true;return rodando}
   return rodando=(async()=>{try{do{denovo=false;await desce();await vaiPraCima();await fotos()}while(denovo);st.rede=true;st.ultima=Date.now();
     if(!st.outro){const l=await(await pede('/rest/v1/membros?select=user_id,lugar')).json();st.outro=l.some(x=>x.user_id!==le().uid)}}
-   catch(e){st.rede=false;if(e.c!==401)console.warn('nuvem',e.message)}finally{rodando=null;await conta().catch(()=>{});avisa()}})()}
+   catch(e){st.rede=false;if(e.c!==401)console.warn('nuvem',e.message)}finally{rodando=null;mandaAvisos();await conta().catch(()=>{});avisa()}})()}
  async function entra(codigo){let r;try{r=await fetch(URLB+'/functions/v1/entrar',{method:'POST',headers:{...JS,apikey:CHAVE},body:JSON.stringify({codigo}),signal:espera(30000)})}catch{throw new Error('Sem internet agora. Tenta de novo.')}
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro==='codigo'?'Esse código não vale. Confere as letras ou pede um novo.':'Deu ruim do lado de lá. Tenta de novo daqui a pouco.');
   const a=le();if(a&&a.uid!==j.uid)await api.some('meta','nuvem');poeS({at:j.access_token,rt:j.refresh_token,exp:Date.now()+j.expires_in*1000,uid:j.uid,lugar:j.lugar});avisa();await sincroniza();return st.rede}
  const convite=async outro=>(await pede('/rest/v1/rpc/criar_convite',{method:'POST',headers:JS,body:JSON.stringify({p_lugar:outro?3-le().lugar:le().lugar})})).json();
  let t;const logo=()=>{clearTimeout(t);t=setTimeout(sincroniza,600)};
  addEventListener('online',logo);document.addEventListener('visibilitychange',()=>{if(!document.hidden)logo()});setInterval(()=>{if(!document.hidden)sincroniza()},15000);
- avisa();return{st,sincroniza,logo,entra,convite}}
+ avisa();return{st,sincroniza,logo,entra,convite,avisar,rpc}}
 })();
