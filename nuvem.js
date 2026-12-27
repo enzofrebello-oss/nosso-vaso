@@ -52,7 +52,7 @@ window.nuvem=api=>{
  function sincroniza(){if(!le()||le().fora)return Promise.resolve();if(rodando){denovo=true;return rodando}
   return rodando=(async()=>{try{do{denovo=false;await desce();await vaiPraCima();await fotos()}while(denovo);st.rede=true;st.ultima=Date.now();
     if(!st.outro){const l=await(await pede('/rest/v1/membros?select=user_id,lugar')).json();st.outro=l.some(x=>x.user_id!==le().uid)}}
-   catch(e){st.rede=false;if(e.c!==401)console.warn('nuvem',e.message)}finally{rodando=null;mandaAvisos();await conta().catch(()=>{});avisa()}})()}
+   catch(e){st.rede=false;if(e?.c!==401)console.warn('nuvem',e?.message)}finally{rodando=null;mandaAvisos();await conta().catch(()=>{});avisa()}})()}
  async function entra(codigo){let r;try{r=await fetch(URLB+'/functions/v1/entrar',{method:'POST',headers:{...JS,apikey:CHAVE},body:JSON.stringify({codigo}),signal:espera(30000)})}catch{throw new Error('Sem internet agora. Tenta de novo.')}
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro==='codigo'?'Esse código não vale. Confere as letras ou pede um novo.':'Deu ruim do lado de lá. Tenta de novo daqui a pouco.');
   const a=le();if(a&&a.uid!==j.uid)await api.some('meta','nuvem');poeS({at:j.access_token,rt:j.refresh_token,exp:Date.now()+j.expires_in*1000,uid:j.uid,lugar:j.lugar});avisa();await sincroniza();return st.rede}
