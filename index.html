@@ -69,7 +69,7 @@ main{flex:1;overflow:hidden;position:relative}
 #acoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 0 4px}
 #acoes .bt{min-height:64px;line-height:1.2;color:var(--vinho)}#acoes .bt.v{background:var(--marca);color:#fff}
 </style>
-<link rel="stylesheet" href="estilo.css?v=9">
+<link rel="stylesheet" href="estilo.css?v=11">
 <main>
 <section class="tela" id="hoje">
 <div id="capa">
@@ -162,7 +162,7 @@ textarea{min-height:110px;resize:vertical}
 <dialog id="dsoh"><div class="folha"><h2>Meu cantinho</h2><p style="font-size:16px">Gostos, tamanhos, ideias de presente. Só aparece pra ti.</p><form id="fsoh" style="display:grid;gap:10px"><label>Tipo<select id="sohtipo"><option value="gosta">Coisa que o amor gosta</option><option value="presente">Ideia de presente</option></select></label><label>O que é<input id="sohtxt" maxlength="200" required autocomplete="off"></label><button class="bt v" style="text-align:center">Guardar</button></form><div class="lista" id="sohlista"></div><button type="button" class="bt" style="text-align:center;background:var(--claro)" data-fecha>Fechar</button></div></dialog>
 <dialog id="dcasal"><form class="folha" id="fcasal"><h2>Nosso vaso</h2><p style="font-size:16px">Só pra deixar com a cara de vocês. </p><button type="button" class="bt" id="temcod" style="text-align:center;background:var(--claro)">Já tenho um código</button>
 <div class="linha"><label><span id="rn1">Teu nome</span><input id="n1" maxlength="24" required autocomplete="off"></label><label><span id="rn2">Nome do amor</span><input id="n2" maxlength="24" required autocomplete="off"></label></div>
-<label>Começo do namoro<input type="date" id="c1" required></label><label>Dia que se conheceram<input type="date" id="c2"></label><label>Primeiro beijo<input type="date" id="c3"></label><label>Primeiro encontro<input type="date" id="c4"></label>
+<label><span>Começo do namoro (obrigatório)</span><input type="date" id="c1" required></label><label>Dia que se conheceram<input type="date" id="c2"></label><label>Primeiro beijo<input type="date" id="c3"></label><label>Primeiro encontro<input type="date" id="c4"></label>
 <div class="linha"><label><span id="rc5">Teu aniversário</span><input type="date" id="c5"></label><label><span id="rc6">Aniversário do amor</span><input type="date" id="c6"></label></div><button class="bt v" style="text-align:center">Guardar</button></form></dialog>
 <dialog id="dfotos"><div class="folha"><h2>Fotos da capa</h2><p style="font-size:16px">Cada dia aparece uma. As fotos das Memórias entram sozinhas. Na capa, toca do lado direito ou esquerdo da foto pra passar.</p>
 <label>Adicionar fotos<input type="file" id="troca" accept="image/*" multiple></label><div id="grade"></div><button type="button" class="bt v" style="text-align:center" data-fecha>Fechar</button></div></dialog>
@@ -452,6 +452,15 @@ document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>document.query
 const casal=()=>E.meta.find(x=>x.id==='casal');
 function usaCasal(){const c=casal();if(!c)return;INICIO=c.c1;$('nomes').textContent=c.n1+' e '+c.n2;DATAS=[['Dia que a gente se conheceu',c.c2],['Primeiro beijo',c.c3],['Primeiro encontro',c.c4],['Aniversário de namoro',c.c1],['Aniversário de '+c.n1,c.c5],['Aniversário de '+c.n2,c.c6]].filter(x=>x[1])}
 const CP=['n1','n2','c1','c2','c3','c4','c5','c6'];function abreCasal(){const c=casal();$('c1').max=iso(new Date());for(const k of CP)$(k).value=c?.[k]||'';const d=nv?.st.lugar===2;[['rn1','rn2','Teu nome','Nome do amor'],['rc5','rc6','Teu aniversário','Aniversário do amor']].forEach(([a,b,x,y])=>{$(a).textContent=d?y:x;$(b).textContent=d?x:y});$('temcod').hidden=!!c||!nv;$('dcasal').showModal()}
+// ---- datas: o campo do sistema fica invisível por cima do nosso, porque no iPhone ele estoura o espaço e não mostra que tá vazio
+document.querySelectorAll('input[type=date]').forEach(i=>{const w=el('span','dt'),m=el('i'),P=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');i.replaceWith(w);w.append(i,m);const ve=()=>{const v=P.get.call(i);m.textContent=v?br(v):'Escolher';w.classList.toggle('tem',!!v)};
+ Object.defineProperty(i,'value',{get(){return P.get.call(this)},set(v){P.set.call(this,v);ve()},configurable:true});i.addEventListener('input',ve);i.addEventListener('change',ve);i.form?.addEventListener('reset',()=>setTimeout(ve));if(!/iPhone|iPad/.test(navigator.userAgent))i.addEventListener('click',()=>{try{i.showPicker?.()}catch{}});ve()});
+// campo faltando: diz qual é, em vez de só pular pra ele
+document.addEventListener('invalid',e=>{e.preventDefault();const i=e.target,f=i.form;if(!f)return;i.closest('.dt,label')?.classList.add('falta');if(f.dataset.err)return;f.dataset.err='1';setTimeout(()=>delete f.dataset.err);let p=f.querySelector('.erro');if(!p){p=el('p','erro');p.setAttribute('role','alert');const b=f.querySelector('button:not([type=button])'),l=b.closest('.linha')||b;l.before(p)}
+ const n=i.getAttribute('aria-label')||i.closest('label')?.querySelector('span:not(.dt)')?.textContent||i.closest('label')?.firstChild?.textContent||'um campo';p.textContent=i.validity.valueMissing?`Falta preencher: ${n.replace('(obrigatório)','').trim()}.`:`Confere esse campo: ${n.trim()}.`;f.querySelector('button:not([type=button])').scrollIntoView({block:'nearest'})},true);
+const limpaErro=e=>{e.target.closest?.('.falta')?.classList.remove('falta');e.target.form?.querySelector('.erro')?.remove()};document.addEventListener('input',limpaErro);document.addEventListener('change',limpaErro);
+// o iPhone às vezes deixa a tela deslocada depois que o teclado fecha, e aí o toque cai no lugar errado
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''))scrollTo(0,0)},80));
 $('aquimesmo').onclick=()=>$('dinst').close();$('dcasal').addEventListener('cancel',e=>{if(!casal())e.preventDefault()});$('edcasal').onclick=abreCasal;
 $('fcasal').onsubmit=async e=>{e.preventDefault();const novo=!casal(),o={id:'casal',tom:casal()?.tom};for(const k of CP)o[k]=$(k).value.trim();try{await grava('meta',o);
  if(novo&&!E.mem.length)for(const[k,t]of[['c2','Dia que a gente se conheceu'],['c3','Primeiro beijo'],['c4','Primeiro encontro'],['c1','O pedido de namoro']])if(o[k])await grava('mem',{id:'d-'+k,titulo:t,data:o[k],hist:'',foto:null});
