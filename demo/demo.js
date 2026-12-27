@@ -1,0 +1,63 @@
+// Versão de mostrar: casal inventado, nada vai pra nuvem, e volta ao começo toda vez que abre.
+(()=>{
+const D=864e5,p2=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`,ha=n=>iso(new Date(Date.now()-n*D)),EU='eu',ELA='ela';
+// nuvem de mentira: o app acha que os dois celulares tão ligados
+window.nuvem=api=>{const st={ligado:true,fora:false,lugar:1,uid:EU,pend:0,erros:0,ultima:Date.now(),rede:true,outro:true},nada=async()=>null;setTimeout(()=>api.estado(st),0);
+ return{st,sincroniza:nada,logo(){},entra:async()=>true,convite:async()=>'LIRIO-FLORR',avisar:nada,rpc:nada}};
+window.avisos=()=>({st:()=>'desligado',liga:nadaDemo,desliga:nadaDemo,confere(){},tem:true});
+async function nadaDemo(){window.avisaApp?.('Aqui é só a versão de mostrar.')}
+let fotos;const pega=()=>fotos||=Promise.all(['praia','parque','noite','cafe'].map(async n=>[n,await(await fetch(`demo/fotos/${n}.jpg`)).blob()])).then(Object.fromEntries);
+async function dados(){const f=await pega(),h=iso(new Date()),o=(dono,x)=>({dono,...x}),c=(id,dono,tipo,texto,x={})=>({id,dono,tipo,texto,quando:'',abre:'',...x});
+ const datas=[['c2','Dia que a gente se conheceu',ha(838),'A gente nem ia. No fim ficou conversando até fechar tudo.','parque'],['c4','Primeiro encontro',ha(806),'Dois cafés que viraram quatro horas.','cafe'],['c3','Primeiro beijo',ha(779),'Com o sol caindo e a areia no sapato.','praia'],['c1','O pedido de namoro',ha(652),'Falou sim antes de eu terminar a frase.','noite']];
+ const pote=['Tu fica bem até com cara de sono','Obrigada por ontem','Vale um abraço de urso','Pensei em ti no ônibus hoje','Me liga quando ler isso'].map((t,i)=>c('p'+i,ELA,'pote',t)),
+ carta=[...pote,c('q1',ELA,'quando','Fecha o olho e lembra da praia.\nEu tô mais perto do que parece.',{quando:'bater saudade'}),c('q2',ELA,'quando','Respira. Amanhã eu te busco.',{quando:'o dia for ruim'}),c('q3',ELA,'data','Dois anos, e parece que foi ontem.',{abre:ha(-79)}),c('m1',EU,'pote','Tu é minha pessoa favorita'),c('m2',EU,'pote','Guardei o último pedaço pra ti')],
+ mem=[...datas.map(([k,titulo,data,hist,ft])=>o(EU,{id:'d-'+k,titulo,data,hist,foto:f[ft]})),o(ELA,{id:'m5',titulo:'Praia no feriado',data:ha(111),hist:'Queimou o nariz de novo.',foto:f.praia})];
+ return{mem,carta,plano:[['Ver o nascer do sol na praia'],['Fazer sushi em casa',true],['Maratona de terror com pipoca'],['Andar de balão']].map(([texto,ok=false],i)=>o(i%2?EU:ELA,{id:'l'+i,texto,ok})),
+ meta:[{id:'casal',dono:EU,n1:'Theo',n2:'Lia',c1:ha(652),c2:ha(838),c3:ha(779),c4:ha(806),c5:'2004-06-22',c6:'2004-03-15'},...['praia','noite','parque','cafe'].map((n,i)=>o(EU,{id:'capa-'+i,foto:f[n]})),{id:'dois',v:true},{id:'chegou',l:[...carta,...mem].map(x=>x.id)}],
+ segredo:[['gosta','Chocolate branco'],['gosta','Lírio rosa'],['presente','Livro de colorir de flor']].map(([cat,texto],i)=>({id:'s'+i,cat,texto})),
+ sinal:[o(EU,{id:`h-${h}-1`,k:'calmo'}),o(ELA,{id:`h-${h}-2`,k:'amor'})],resp:[],
+ enf:[o(EU,{id:'e1',k:'ades',v:'coracao',q:{x:.42,y:.5,s:.17,r:-12,z:12}}),o(ELA,{id:'e2',k:'ades',v:'lirio',q:{x:.82,y:.62,s:.18,r:14,z:13}}),o(EU,{id:'e3',k:'rec',v:2,texto:'nosso cantinho favorito do mundo',q:{x:.03,y:1.32,s:.4,r:-6,z:14}}),o(ELA,{id:'e5',k:'ades',v:'borboleta',q:{x:.8,y:1.36,s:.17,r:-9,z:16}})],fila:[]}}
+window.semeia=async db=>{const d=await dados();await new Promise((ok,no)=>{const l=Object.keys(d),t=db.transaction(l,'readwrite');for(const s of l){const b=t.objectStore(s);b.clear();d[s].forEach(x=>b.put(x))}t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})};
+
+window.DEMO=A=>{const{$,E}=A;let vez=0,rodando=false;
+ const Parou=class extends Error{},dorme=ms=>{const v=vez;return new Promise((ok,no)=>setTimeout(()=>v===vez?ok():no(new Parou),ms))};
+ const ate=async(f,t=15000)=>{const t0=Date.now();while(!f()){if(Date.now()-t0>t)throw new Error('demorou');await dorme(120)}};
+ const q=s=>document.querySelector(s),fecha=async()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());await dorme(450)};
+ const toca=async s=>{const e=typeof s==='string'?q(s):s;if(!e)throw new Error('nao achei '+s);const r=e.getBoundingClientRect(),m=A.el('i','dedo');m.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+r.height/2}px`;(e.closest('dialog')||document.body).append(m);m.animate([{opacity:0,scale:1.7},{opacity:1,scale:1,offset:.5},{opacity:0,scale:1.5}],{duration:620}).finished.finally(()=>m.remove());await dorme(330);e.click()};
+ const mostra=async(e,b='center')=>{(typeof e==='string'?q(e):e).scrollIntoView({block:b,behavior:'smooth'});await dorme(850)};
+ const escreve=async(e,t)=>{for(let i=2;i<=t.length+1;i+=2){e.value=t.slice(0,i);await dorme(45)}e.value=t};
+ const h=()=>iso(new Date());
+ const aviso=async(ic,t,x)=>{const n=A.el('div','navd');n.setAttribute('popover','manual');n.innerHTML='<img alt=""><div><small>Nosso vaso, agora</small><b></b><p></p></div>';n.firstChild.src=`arte/av-${ic}.png`;n.querySelector('b').textContent=t;n.querySelector('p').textContent=x;document.body.append(n);n.showPopover?.();n.animate([{translate:'0 -160%'},{translate:'0 0'}],{duration:480,easing:'cubic-bezier(.2,1.3,.4,1)'});navigator.vibrate?.([60,90,60]);try{await dorme(2100)}finally{n.animate([{translate:'0 0',opacity:1},{translate:'0 -160%',opacity:0}],{duration:260,fill:'forwards'}).finished.finally(()=>n.remove())}await dorme(200)};
+ const minha=async()=>{if(E.resp.some(x=>x.id===h()+'-1'))return;const o=A.pergunta(h());await A.grava('resp',{id:h()+'-1',dono:EU,p:o.p,tn:o.nome,texto:o.ops[0]||'O jeito que tu ri de tudo',...(o.ops.length?{op:o.t==='quem'?'l1':'0'}:{})})};
+ const L=[
+ ['Capa que troca de foto','ic-camera',async()=>{A.vai('hoje');$('hoje').scrollTop=0;await dorme(1400);for(let i=0;i<3;i++){await toca('#fprox');await dorme(1500)}}],
+ ['Vaso em 3D','at-vaso',async()=>{A.vai('hoje');await mostra('#cvaso','start');await ate(()=>window.__v3,12000);await dorme(700);for(let t0=Date.now(),k=0;k<1;){k=Math.min(1,(Date.now()-t0)/5200);window.__v3.gira(Math.sin(k*Math.PI*2)*1.5);await dorme(20)}}],
+ ['Flor nova nascendo','ad-lirio',async()=>{A.vai('hoje');await mostra('#cvaso','start');await ate(()=>window.__v3,12000);await dorme(500);const m={id:'nova'+Date.now(),dono:EU,titulo:'Piquenique torto',data:ha(76),hist:'A toalha voou duas vezes.',foto:(await pega()).parque};await A.grava('mem',m);A.floresce(m.id);await dorme(5600)}],
+ ['Mudar o humor','flor-animado',async()=>{A.vai('hoje');await mostra('#cxh');await toca('#humores button');await dorme(1300);await toca('#escolhe [data-k=animado]');await dorme(2300)}],
+ ['Mandar saudade','coracao',async()=>{A.vai('hoje');await mostra('#saud');await toca('#saud');await dorme(3200)}],
+ ['Saudade chegando','flor-saudade',async()=>{A.vai('hoje');await dorme(300);await aviso('saudade','Lia tá com saudade de ti','Toca pra mandar de volta.');await A.grava('sinal',{id:`s-${h()}-2`,dono:ELA,n:(E.sinal.find(x=>x.id===`s-${h()}-2`)?.n||0)+1,em:Date.now()});A.recebe();await ate(()=>$('chuva').open&&$('txs').className==='txs vem');await dorme(1500);await toca('#tambem');await ate(()=>!$('chuva').open);await dorme(900)}],
+ ['Aviãozinho indo','ic-aviao',async()=>{A.vai('hoje');await A.tira('resp',h()+'-1').catch(()=>{});await A.tira('resp',h()+'-2').catch(()=>{});A.tudo();await mostra('#cxp');await toca('#abreresp');await dorme(1300);if(q('#rops button'))await toca('#rops button');else await escreve($('resp'),'O jeito que tu ri de tudo');$('rmanda').disabled=false;await dorme(700);await toca('#rmanda');await ate(()=>!$('dresp').open,25000);await dorme(900)}],
+ ['Aviãozinho chegando','ic-aviao',async()=>{A.vai('hoje');await minha();await A.esquece('respvista');const m=E.resp.find(x=>x.id===h()+'-1');await aviso('aviao','O aviãozinho de Lia chegou','Toca pra ler as duas respostas.');await A.grava('resp',{...m,id:h()+'-2',dono:ELA,texto:m.texto.split('\n')[0]+(m.op!=null?'\ne nem precisei pensar':'')});A.recebe();await ate(()=>$('dpar').open);await ate(()=>$('parp').style.visibility!=='hidden',25000);await dorme(4200);await fecha()}],
+ ['Bilhete do potinho','at-pote',async()=>{await A.esquece('pote');A.vai('cartinhas');A.tudo();await dorme(1100);await toca('.dois .v');await dorme(8200);await fecha()}],
+ ['Abrir uma carta','ic-envelope',async()=>{A.vai('cartinhas');await dorme(600);const b=[...document.querySelectorAll('.envi')].find(x=>x.textContent.includes('saudade'))||q('.envi');await mostra(b);await toca(b);await dorme(1500);await toca('#envab');await dorme(6000);await fecha()}],
+ ['Mandar uma carta','lacre',async()=>{A.vai('cartinhas');await dorme(500);await toca('#escrever');await dorme(700);await toca('[data-tipo=quando]');await dorme(400);$('quando').value='precisar rir';await escreve($('recado'),'Lembra do piquenique que a toalha voou');await dorme(500);$('fcarta').requestSubmit();await dorme(6300);await fecha()}],
+ ['Carta chegando','ic-envelope',async()=>{A.vai('hoje');await aviso('carta','Chegou um envelope','Lia te escreveu uma carta. Vê a hora certa de abrir.');await A.grava('carta',{id:'n'+Date.now(),dono:ELA,tipo:'quando',quando:'precisar rir',abre:'',texto:'Lembra da toalha voando.'});A.recebe();await ate(()=>$('dcheg').open);await dorme(5600);await fecha()}],
+ ['Memórias','ad-coracao',async()=>{A.vai('memorias');await dorme(1700);await toca('.it.foto');await dorme(1700);await toca('#virar');await dorme(2600);await fecha()}],
+ ['Datas e planos','ic-calendario',async()=>{A.vai('nos');await dorme(2200);await toca('[data-s=pplanos]');await dorme(1300);const b=q('#planos [aria-pressed=false],#planos [aria-checked=false],#planos button');if(b)await toca(b);await dorme(2600)}],
+ ['Quando os dois se ligam','ic-coracoes',async()=>{A.vai('hoje');$('hoje').scrollTop=0;await fecha();A.boasVindas(true);await ate(()=>$('chuva').open&&$('txs').className==='txs vem');await dorme(2600);await toca('#tambem');await dorme(1200)}]];
+ // recomeça os dados sem recarregar a página
+ async function arruma(){const cap=E.meta.find(x=>x.id==='capadia');await window.semeia(A.db());await A.le();if(cap)await A.grava('meta',cap);A.usa();A.tudo()}
+ const leg=A.el('div','legd');leg.setAttribute('popover','manual');leg.innerHTML='<b></b><span>Toca na tela pra parar</span>';document.body.append(leg);
+ const sobe=t=>{leg.firstChild.textContent=t;try{if(leg.matches(':popover-open'))leg.hidePopover();leg.showPopover()}catch{}};
+ const abre=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){abre.call(this);if(rodando)sobe(leg.firstChild.textContent)};
+ async function roda(l){if(rodando)return;rodando=true;vez++;document.body.classList.add('rodad');let tela;try{tela=await navigator.wakeLock?.request('screen')}catch{}
+  try{for(let i=0;i<l.length;i++){const[t,,f]=l[i];sobe(l.length>1?`${i+1} de ${l.length}: ${t}`:t);try{await fecha();await f()}catch(e){if(e instanceof Parou)throw e;console.warn('demo',t,e.message);(window.__falhasDemo||=[]).push(t+': '+e.message)}}}catch(e){if(!(e instanceof Parou))console.warn(e)}
+  tela?.release?.().catch(()=>{});rodando=false;document.body.classList.remove('rodad');try{leg.hidePopover()}catch{}document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.querySelectorAll('.voac,.navd').forEach(x=>x.remove());await arruma().catch(e=>console.warn(e));if(l.length>1)A.vai('hoje')}
+ // um toque de verdade na tela para o passeio
+ for(const ev of['pointerdown','click'])addEventListener(ev,e=>{if(!e.isTrusted||(!rodando&&Date.now()-parou>500))return;e.preventDefault();e.stopImmediatePropagation();if(rodando&&ev==='click'){vez++;parou=Date.now()}},{capture:true});let parou=0;
+ const d=A.el('dialog');d.id='ddemo';d.innerHTML='<div class="folha"><h2>Mostrar o app</h2><p>O casal é inventado. Pode mexer em tudo, que volta ao começo quando abrir de novo.</p><button type="button" class="bt v" id="passeio">Passeio completo</button><div id="cenasd"></div><button type="button" class="bt" id="fechad">Fechar</button></div>';document.body.append(d);
+ $('fechad').onclick=()=>d.close();$('passeio').onclick=()=>{d.close();setTimeout(()=>roda(L),380)};
+ for(const c of L){const b=A.el('button');b.type='button';{const i=A.el('img');i.alt='';i.src=Cena.ar(c[1]);b.append(i)}b.append(A.el('span','',c[0]));b.onclick=()=>{d.close();setTimeout(()=>roda([c]),380)};$('cenasd').append(b)}
+ const b=A.el('button','',''),t=A.el('span','','Mostrar');b.id='abred';b.type='button';b.innerHTML='<svg viewBox="0 0 12 14" width="12" height="14" aria-hidden="true"><path d="M1.500 1.500v11l9-5.500z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';b.append(t);b.onclick=()=>d.showModal();document.body.append(b);
+ window.__demo={L,roda,rodando:()=>rodando}};
+})();
