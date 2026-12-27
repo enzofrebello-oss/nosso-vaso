@@ -56,7 +56,7 @@ begin
     elsif p_tipo='sinal' and p_id like 'c-%' then aba:='dia'; t:=n||' comentou a tua resposta'; b:='Toca pra ver.';
     elsif p_tipo='sinal' and p_id like 'h-%' then aba:='dia'; tag:='humor'; t:=n||' contou como tá hoje'; b:='Dá uma olhada e conta como tu tá.';
     else return null; end if;
-    if g='s' and exists(select 1 from privado.avisos where dono=p_user and grupo='s' and em>now()-interval '40 seconds') then
+    if g='s' and exists(select 1 from privado.avisos where dono=p_user and grupo='s' and em>now()-interval '8 seconds') then
       insert into privado.avisos(chave,dono,grupo) values(ch,p_user,'junto') on conflict do nothing; return null; end if;
     insert into privado.avisos(chave,dono,grupo) values(ch,p_user,g) on conflict do nothing; if not found then return null; end if;
   end if;

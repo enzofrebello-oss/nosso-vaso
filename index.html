@@ -69,6 +69,10 @@ main{flex:1;overflow:hidden;position:relative}
 #acoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 0 4px}
 #acoes .bt{min-height:64px;line-height:1.2;color:var(--vinho)}#acoes .bt.v{background:var(--marca);color:#fff}
 </style>
+<script>
+// figura que falhou no download tenta de novo sozinha
+addEventListener('error',e=>{const i=e.target;if(i?.tagName!=='IMG')return;const u=(i.getAttribute('src')||'').split('?de=')[0];if(!u.startsWith('arte/'))return;const n=+(i.dataset.de||0)+1;if(n>5)return;i.dataset.de=n;setTimeout(()=>{if((i.getAttribute('src')||'').split('?de=')[0]===u)i.src=u+'?de='+n},n*n*700)},true);
+</script>
 <link rel="stylesheet" href="estilo.css?v=18">
 <main>
 <section class="tela" id="hoje">
@@ -182,7 +186,7 @@ textarea{min-height:110px;resize:vertical}
 <dialog id="denv" class="cheio"><div class="fala2" id="envf"><div id="envg"></div><p class="diz2" id="envq"></p><p id="envd"></p><button type="button" class="t" id="envab">Abrir</button><button type="button" class="n" data-fecha>Ainda não</button></div><div class="papel" id="envl" hidden><p class="q" id="envt"></p><p class="pauta" id="envx"></p><small id="envs2" style="font-size:15px;color:#8a3f60"></small><button type="button" class="v2" data-fecha>Guardar</button></div></dialog>
 <dialog id="ver"><div class="vira" id="vpol" role="button" tabindex="0" aria-label="Virar a foto"><div class="miolo"><div class="face fren"><span class="jan"><img id="vfoto" alt="" hidden></span><h2 id="vt"></h2><p id="vd"></p></div><div class="face vers"><h3 id="vt2"></h3><p id="vx" class="txt"></p></div></div></div><div class="folha" id="vcar"><h2 id="ct"></h2><p id="cd" style="font-size:15px"></p><p id="cx" class="txt"></p></div>
 <div class="pbar" id="vacoes"><button id="apaga">Apagar</button><button id="edita">Editar</button><button id="virar">Virar</button><button class="v" data-fecha>Fechar</button></div></dialog>
-<script src="cenas.js?v=18"></script><script src="movimento.js?v=18"></script><script src="avisos.js?v=13"></script><script src="nuvem.js?v=18"></script><script src="perguntas.js?v=9"></script>
+<script src="cenas.js?v=18"></script><script src="movimento.js?v=18"></script><script src="avisos.js?v=13"></script><script src="nuvem.js?v=19"></script><script src="perguntas.js?v=9"></script>
 <script>
 {
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -276,12 +280,14 @@ async function capa(quero,passando){if(passando&&quero!==alvo)return;const l=fot
   const n=l.length,a=c?l.findIndex(x=>x.k===c.k):0,fx=!!E.meta.find(x=>x.id==='capadia')?.fixa;$('fant').hidden=$('fprox').hidden=$('fixa').hidden=$('barras').hidden=n<2;$('fixa').lastElementChild.textContent=fx?'Fixada na capa':'Deixar essa na capa';$('fixa').setAttribute('aria-pressed',fx);
   $('barras').replaceChildren(...(n<2?[]:n<=16?l.map((x,j)=>el('i',j===a?'on':'')):[el('span','',`${a+1} de ${n}`)]))}
  corAgora=TONS[tomDe()][1]||(c?await corDaFoto(c.foto):'#ffb3c9');document.body.style.setProperty('--cor',corAgora);tema();$('trocal').lastElementChild.textContent=l.length?'Pôr ou tirar fotos':'Pôr fotos de vocês';$('topos').classList.toggle('vazio',!l.length);
- const g=$('grade');g.replaceChildren();l.forEach(x=>{const d=el('div',x.k===c?.k?'hj':''),i=el('img');i.src=url(x);i.alt=x.mem?'Foto das Memórias':'Foto da capa';d.append(i);if(!x.mem){const b=el('button','','Tirar');b.onclick=async()=>{try{await tira('meta',x.k);desCapa()}catch{falhou()}};d.append(b)}g.append(d)})}
+ if($('dfotos').open)desGrade()}
+// a grade de fotos só é montada com a janela aberta
+function desGrade(){const l=fotos(),c=cap,g=$('grade');g.replaceChildren();l.forEach(x=>{const d=el('div',x.k===c?.k?'hj':''),i=el('img');i.loading='lazy';i.decoding='async';i.src=url(x);i.alt=x.mem?'Foto das Memórias':'Foto da capa';d.append(i);if(!x.mem){const b=el('button','','Tirar');b.onclick=async()=>{try{await tira('meta',x.k);desCapa()}catch{falhou()}};d.append(b)}g.append(d)})}
 // passar as fotos da capa: direita vai, esquerda volta
 function passa(d){const l=fotos();if(ajustando||l.length<2)return;const i=l.findIndex(x=>x.k===(alvo||cap?.k));alvo=l[((i<0?0:i)+d+l.length)%l.length].k;const k=alvo;navigator.vibrate?.(8);fila=fila.then(()=>capa(k,true)).catch(()=>{}).then(()=>{if(alvo===k){alvo=null;const m=fotos(),j=m.findIndex(x=>x.k===k),n=new Image();if(j>=0)n.src=url(m[(j+(d>0?1:m.length-1))%m.length])}})}
 $('fprox').onclick=()=>passa(1);$('fant').onclick=()=>passa(-1);
 $('fixa').onclick=()=>{fila=fila.then(async()=>{const m=E.meta.find(x=>x.id==='capadia');if(!m)return;await grava('meta',{...m,fixa:!m.fixa});avisa(m.fixa?'Voltou a trocar uma foto por dia.':'Essa fica na capa até tu mudar.');await capa()}).catch(falhou)};
-$('trocal').onclick=()=>$('dfotos').showModal();
+$('trocal').onclick=()=>{desGrade();$('dfotos').showModal()};
 $('troca').onchange=async e=>{const l=[...e.target.files];e.target.value='';let um,qt=0,ruim=0;for(const f of l){let b;try{b=await encolhe(f)}catch{ruim++;continue}const k='capa-'+id();try{await grava('meta',{id:k,foto:b});um??=k;qt++}catch{ruim++}}
  if(um){await desCapa(um);$('dfotos').close();if(qt===1){await $('cfoto').decode().catch(()=>{});modo(true)}}if(ruim)avisa(pl(ruim,'foto')+' não entrou. Tenta de novo.')};
 const proVaso=()=>$('cvaso').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('vaivaso').onclick=proVaso;$('vaidia').onclick=()=>$('dia').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
@@ -435,7 +441,7 @@ $('cxav').onclick=()=>ligaAv($('cxav'));$('cxan').onclick=()=>{try{localStorage.
 $('avb').onclick=async()=>{const s=av?.st();if(!ligado()||nv.st.fora||!s||s==='sem'||s==='negado')return avisa($('avs').textContent+'.');if(s==='ligado'){await av.desliga().catch(()=>{});desAv();avisa('Avisos desligados neste celular.')}else ligaAv($('avb'))};
 $('avteste').onclick=async()=>{try{const r=await nv.avisar('teste');avisa(r.enviados?'Mandei. Já já chega.':'Não chegou a sair. Desliga e liga os avisos de novo.')}catch{avisa('Não consegui mandar. Confere a internet.')}};
 // abriu o app, os avisos que ficaram na barra do celular somem
-const limpaAvisos=()=>{if(/iPhone|iPad/.test(navigator.userAgent))navigator.clearAppBadge?.()?.catch?.(()=>{});navigator.serviceWorker?.getRegistration?.().then(r=>r?.getNotifications?.()).then(l=>l?.forEach(n=>n.close())).catch(()=>{})};
+const limpaAvisos=()=>{if(/iPhone|iPad/.test(navigator.userAgent))navigator.clearAppBadge?.()?.catch?.(()=>{});navigator.serviceWorker?.getRegistration?.().then(r=>r?.getNotifications?.()).then(l=>l?.forEach(n=>{if(Date.now()-(n.timestamp||0)>60000)n.close()})).catch(()=>{})};
 const abreEm=a=>{if(!a)return;if(a==='tambem'){vai('hoje');nv?.sincroniza();const t0=Date.now(),v=setInterval(()=>{if($('chuva').open&&$('txs').className==='txs vem'){clearInterval(v);setTimeout(()=>$('tambem').click(),900)}else if(Date.now()-t0>8000){clearInterval(v);if(ligado())mandaSaud()}},250);return}if(a==='dia'){vai('hoje');setTimeout(()=>$('dia').scrollIntoView(),60)}else if(['hoje','memorias','cartinhas','nos'].includes(a))vai(a);nv?.sincroniza()};
 navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.aba)abreEm(e.data.aba);else if(e.data?.novo)nv?.sincroniza()});
 // ---- só meu
@@ -535,8 +541,8 @@ document.addEventListener('invalid',e=>{e.preventDefault();const i=e.target,f=i.
 const limpaErro=e=>{e.target.closest?.('.falta')?.classList.remove('falta');e.target.form?.querySelector('.erro')?.remove()};document.addEventListener('input',limpaErro);document.addEventListener('change',limpaErro);
 // iPhone com o app na tela de início: quando o teclado fecha, a tela pode ficar curta e deslocada, e o toque cai no lugar errado.
 // Esconder e mostrar o corpo por um instante faz o iPhone medir de novo.
-const VERSAO='18',iosApp=/iPhone|iPad/.test(navigator.userAgent)&&(navigator.standalone||matchMedia('(display-mode: standalone)').matches);let maior=innerHeight,ladoA=innerWidth;
-const escrevendo=()=>/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''),mostraVer=()=>document.querySelectorAll('.ver').forEach(x=>x.textContent=`Versão ${VERSAO}, tela ${innerHeight} de ${screen.height}`);
+const VERSAO='19',iosApp=/iPhone|iPad/.test(navigator.userAgent)&&(navigator.standalone||matchMedia('(display-mode: standalone)').matches);let maior=innerHeight,ladoA=innerWidth;
+const escrevendo=()=>/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''),mostraVer=()=>document.querySelectorAll('.ver').forEach(x=>x.textContent=`Versão ${VERSAO}, tela ${innerHeight} de ${screen.height}${ultAv}`);let ultAv='';const leUlt=()=>caches.match('/ultimo-aviso').then(r=>r?.text()).then(t=>{ultAv=`, último aviso ${t?dataHora(+t):'nenhum'}`;mostraVer()}).catch(()=>{}),dataHora=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});$('abreaj').addEventListener('click',leUlt)
 function curaTela(){if(escrevendo())return;const v=window.visualViewport;if(innerWidth!==ladoA){ladoA=innerWidth;maior=innerHeight}maior=Math.max(maior,innerHeight);
  if(iosApp&&(innerHeight<maior-4||v&&(v.offsetTop>1||v.height<maior-4&&v.scale===1))){const s=[...document.querySelectorAll('.tela,dialog[open]')].map(x=>[x,x.scrollTop]);document.body.style.display='none';void document.documentElement.offsetHeight;document.body.style.display='';void document.body.offsetHeight;for(const[x,y]of s)x.scrollTop=y}
  scrollTo(0,0);mostraVer()}
@@ -573,7 +579,9 @@ window.florAbriu=()=>{const q=$('palco').getBoundingClientRect();Cena.estoura(q.
 const palco=document.getElementById('palco'),des=document.getElementById('vaso'),av=document.getElementById('sem3d');let n=0,vivo=false,t=0,desde=0;
 async function tenta(){clearTimeout(t);if(vivo||document.hidden)return;try{const m=await import('./vaso3d.js?v=18');if(vivo)return;palco.hidden=false;des.style.display='none';av.hidden=true;palco.replaceChildren();m.monta(n>0,()=>{vivo=false;if(Date.now()-desde>20000)n=0;proxima('o celular fechou o 3D')});vivo=true;desde=Date.now()}catch(e){palco.replaceChildren();proxima(e?.message||'erro')}}
 function proxima(motivo){n++;if(n<=5){t=setTimeout(tenta,[300,900,2000,4000,7000][n-1]);return}palco.hidden=true;des.style.display='';av.hidden=false;document.getElementById('motivo').textContent=String(motivo).slice(0,90)}
-document.getElementById('de3d').onclick=()=>{n=1;tenta()};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!vivo){n=Math.min(n,1);tenta()}});des.style.display='none';palco.hidden=false;let foi=false;const vai=()=>{if(!foi){foi=true;setTimeout(tenta,60)}};addEventListener('dados',vai);setTimeout(vai,3000);
+document.getElementById('de3d').onclick=()=>{n=1;tenta()};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!vivo){n=Math.min(n,1);tenta()}});des.style.display='none';palco.hidden=false;let foi=false;const vai=()=>{if(!foi){foi=true;setTimeout(tenta,60)}};
+// montar o 3D segura o celular por um instante, então espera a abertura acabar (ou a pessoa descer até o vaso)
+const calma=()=>{if(foi)return;if(document.querySelector('dialog[open]')&&--folga>0)setTimeout(calma,1500);else vai()};let folga=6;addEventListener('dados',()=>setTimeout(calma,3200));setTimeout(calma,8000);document.getElementById('hoje').addEventListener('scroll',vai,{once:true,passive:true});
 }
 </script>
 </body>
