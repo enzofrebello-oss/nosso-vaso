@@ -45,7 +45,7 @@ begin
     select left(coalesce(nullif(dados->>('n'||l),''),'Teu amor'),24) into n from public.itens where tipo='meta' and id='casal'; n:=coalesce(n,'Teu amor');
     ch:=p_tipo||'/'||p_id; tag:=ch;
     if p_tipo='carta' then aba:='cartinhas';
-      if r.dados->>'tipo'='pote' then t:='Bilhete novo no potinho'; b:=n||' escreveu um pra ti. Dá pra tirar um por dia.';
+      if r.dados->>'tipo'='pote' then t:='Bilhete novo no potinho'; b:=n||' escreveu um pra ti. Toca pra ler.';
       else t:='Chegou um envelope'; b:=n||' te escreveu uma carta. Vê a hora certa de abrir.'; end if;
     elsif p_tipo='mem' then aba:='memorias'; t:='Lembrança nova no quadro'; b:=n||' colou uma lembrança de vocês.';
     elsif p_tipo='plano' then aba:='nos'; t:='Plano novo'; b:=n||' pôs mais uma coisa pra vocês fazerem.';
