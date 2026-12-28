@@ -55,8 +55,10 @@ window.DEMO=A=>{const{$,E}=A;let vez=0,rodando=false;
   tela?.release?.().catch(()=>{});rodando=false;document.body.classList.remove('rodad');try{leg.hidePopover()}catch{}document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.querySelectorAll('.voac,.navd').forEach(x=>x.remove());await arruma().catch(e=>console.warn(e));if(l.length>1)A.vai('hoje')}
  // um toque de verdade na tela para o passeio
  for(const ev of['pointerdown','click'])addEventListener(ev,e=>{if(!e.isTrusted||(!rodando&&Date.now()-parou>500))return;e.preventDefault();e.stopImmediatePropagation();if(rodando&&ev==='click'){vez++;parou=Date.now()}},{capture:true});let parou=0;
- const d=A.el('dialog');d.id='ddemo';d.innerHTML='<div class="folha"><h2>Mostrar o app</h2><p>O casal é inventado. Pode mexer em tudo, que volta ao começo quando abrir de novo.</p><button type="button" class="bt v" id="passeio">Passeio completo</button><div id="cenasd"></div><button type="button" class="bt" id="fechad">Fechar</button></div>';document.body.append(d);
- $('fechad').onclick=()=>d.close();$('passeio').onclick=()=>{d.close();setTimeout(()=>roda(L),380)};
+ const d=A.el('dialog');d.id='ddemo';d.innerHTML='<div class="folha"><h2>Mostrar o app</h2><p>O casal é inventado. Pode mexer em tudo, que volta ao começo quando abrir de novo.</p><button type="button" class="bt v" id="passeio">Passeio completo</button><button type="button" class="bt" id="said" hidden>Sair da demo</button><div id="cenasd"></div><button type="button" class="bt" id="fechad">Fechar</button></div>';document.body.append(d);
+ $('fechad').onclick=()=>d.close();
+ // só aparece no celular que já usa o app de verdade (olha só se existe, não lê nada)
+ try{$('said').hidden=localStorage.getItem('nosso-vaso-sessao')===null}catch{}$('said').onclick=()=>location.assign(document.baseURI);$('passeio').onclick=()=>{d.close();setTimeout(()=>roda(L),380)};
  for(const c of L){const b=A.el('button');b.type='button';{const i=A.el('img');i.alt='';i.src=Cena.ar(c[1]);b.append(i)}b.append(A.el('span','',c[0]));b.onclick=()=>{d.close();setTimeout(()=>roda([c]),380)};$('cenasd').append(b)}
  const b=A.el('button','',''),t=A.el('span','','Mostrar');b.id='abred';b.type='button';b.innerHTML='<svg viewBox="0 0 12 14" width="12" height="14" aria-hidden="true"><path d="M1.500 1.500v11l9-5.500z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';b.append(t);b.onclick=()=>d.showModal();document.body.append(b);
  window.__demo={L,roda,rodando:()=>rodando}};

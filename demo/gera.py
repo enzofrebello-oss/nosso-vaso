@@ -7,7 +7,7 @@ def r(a,b):
 r('<head>','<head>\n<base href="../">')
 r('<title>Nosso vaso</title>','<title>Nosso vaso, versão de mostrar</title>')
 r('href="manifest.webmanifest"','href="demo/manifest.webmanifest"');r('content="Nosso vaso"','content="Vaso demo"')
-t=re.sub(r'<script src="nuvem\.js[^"]*"></script>','<script src="demo/demo.js?v=1"></script>',t);t=re.sub(r'<script src="avisos\.js[^"]*"></script>','',t)
+t=re.sub(r'<script src="nuvem\.js[^"]*"></script>','<script src="demo/demo.js?v=2"></script>',t);t=re.sub(r'<script src="avisos\.js[^"]*"></script>','',t)
 r('<nav aria-label="Principal">','<link rel="stylesheet" href="demo/demo.css?v=1">\n<nav aria-label="Principal">')
 # banco separado do app de verdade, que mora no mesmo endereço
 r("indexedDB.open('nosso-vaso',4)","indexedDB.open('vaso-de-mostrar',4)");r('/ultimo-aviso','/aviso-de-mostrar');t=t.replace("'nosso-vaso-avisos'","'mostrar-avisos'")
@@ -18,8 +18,8 @@ t=t.replace("'nosso-vaso'","'mostrar'")
 assert 'supabase' not in t and "'nosso-vaso'" not in t
 open(R+'/demo/index.html','w',encoding='utf8').write(t)
 s=open(R+'/sw.js',encoding='utf8').read();i=s.index('const V=');j=s.index("self.addEventListener('install'")
-l=s[i:j];l=re.sub(r"V='nosso-vaso-(\d+)'",r"V='vaso-demo-\1-1'",l);l=l.replace("'./','index.html',","").replace("'manifest.webmanifest',","");l=re.sub(r"'(nuvem|avisos)\.js[^']*',","",l)
-open(R+'/demo/sw.js','w',encoding='utf8').write("// Guarda a versão de mostrar pra abrir sem internet. Feito por gera.py.\n"+l+"""const TUDO=['./','demo.js?v=1','demo.css?v=1','manifest.webmanifest',...['praia','parque','noite','cafe'].map(f=>`fotos/${f}.jpg`),...[...BASE,...ARTE].map(u=>'../'+u)];
+l=s[i:j];l=re.sub(r"V='nosso-vaso-(\d+)'",r"V='vaso-demo-\1-2'",l);l=l.replace("'./','index.html',","").replace("'manifest.webmanifest',","");l=re.sub(r"'(nuvem|avisos)\.js[^']*',","",l)
+open(R+'/demo/sw.js','w',encoding='utf8').write("// Guarda a versão de mostrar pra abrir sem internet. Feito por gera.py.\n"+l+"""const TUDO=['./','demo.js?v=2','demo.css?v=1','manifest.webmanifest',...['praia','parque','noite','cafe'].map(f=>`fotos/${f}.jpg`),...[...BASE,...ARTE].map(u=>'../'+u)];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(TUDO.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('vaso-demo-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;const c=caches.open(V);
